@@ -1,0 +1,763 @@
+/**
+ * @fileoverview StarMade Template Parser
+ *
+ * Decodes .smtpl template files into block pieces, connections, and text metadata.
+ *
+ * @author InitSysRev
+ * @version 1.0.0
+ */
+/**
+ * SmtplParser — parser for .smtpl files (StarMade block templates)
+ *
+ * Format binaire (CopyArea.java) :
+ *   byte    version     (VERSION = 5 in StarMade-Open e5a3b49)
+ *
+ *   Version 6 (extended 4-byte data par bloc) :
+ *     int   minX, minY, minZ
+ *     int   maxX, maxY, maxZ
+ *     int   piecesSize
+ *     [piecesSize × VoidSegmentPiece] :
+ *       int   voidX, voidY, voidZ
+ *       int   data    (SegmentData4Byte : bits 0-12=type, 13-19=hp, 20=active, 21-25=orient)
+ *     int   connectionsSize
+ *       long key + int lSize + lSize×long
+ *     int   textSize
+ *       long key + UTF  text
+ *     int   filterSize
+ *       long key + int lSize + lSize×(short+int)
+ *     int   prodSize
+ *       long key + short value
+ *     int   prodLimitSize
+ *       long key + int value
+ *     int   fillUpFilterSize
+ *       long key + int lSize + lSize×(short+int)
+ *
+ *   Versions 4-5: little-endian 24-bit words (11 type, 7 HP, 1 active, 5 orientation).
+ *   Versions 1-3: legacy big-endian 24-bit words (11 type, 8 HP, inverted active, 4 orientation).
+ *   Both three-byte layouts:
+ *     min/max puis piecesSize×(3×int voidPos + 3×byte data)
+ *     followed by the same connections/text/filter/prod sections
+ *
+ * Java source: CopyArea.java, VoidSegmentPiece.java, SegmentPiece.java
+ */
+import { BufferReader } from '../core/BufferReader.js';
+import { DecodeError } from '../core/DecodeError.js';
+import { decodeBlockWord } from './Smd3Parser.js';
+/**
+ * Represents the BlueprintTemplate model used by StarMade blueprint and segment file parsing.
+ */
+export class BlueprintTemplate {
+    version;
+    minX;
+    minY;
+    minZ;
+    maxX;
+    maxY;
+    maxZ;
+    pieces;
+    connections;
+    texts;
+    filters;
+    production;
+    productionLimits;
+    fillUpFilters;
+    /**
+     * Creates a BlueprintTemplate instance.
+     *
+     * @param input - Input value for the constructor operation.
+     */
+    constructor(input) {
+        this.version = input.version;
+        this.minX = input.minX;
+        this.minY = input.minY;
+        this.minZ = input.minZ;
+        this.maxX = input.maxX;
+        this.maxY = input.maxY;
+        this.maxZ = input.maxZ;
+        this.pieces = input.pieces.map(cloneTemplatePiece);
+        this.connections = input.connections.map(cloneTemplateConnection);
+        this.texts = new Map(input.texts);
+        this.filters = cloneTemplateFilters(input.filters ?? []);
+        this.production = (input.production ?? []).map(entry => ({ ...entry }));
+        this.productionLimits = (input.productionLimits ?? []).map(entry => ({ ...entry }));
+        this.fillUpFilters = cloneTemplateFilters(input.fillUpFilters ?? []);
+    }
+    /**
+     * Handles the sizeX operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get sizeX() { return this.maxX - this.minX + 1; }
+    /**
+     * Handles the sizeY operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get sizeY() { return this.maxY - this.minY + 1; }
+    /**
+     * Handles the sizeZ operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get sizeZ() { return this.maxZ - this.minZ + 1; }
+    /**
+     * Converts this value to talBlocks.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get totalBlocks() { return this.pieces.length; }
+    /**
+     * Handles the pieceCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get pieceCount() { return this.pieces.length; }
+    /**
+     * Handles the connectionCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get connectionCount() { return this.connections.reduce((sum, c) => sum + c.targets.length, 0); }
+    /**
+     * Handles the textCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get textCount() { return this.texts.size; }
+    /**
+     * Handles the filterCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get filterCount() { return this.filters.length; }
+    /**
+     * Handles the productionCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get productionCount() { return this.production.length; }
+    /**
+     * Handles the productionLimitCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get productionLimitCount() { return this.productionLimits.length; }
+    /**
+     * Handles the fillUpFilterCount operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get fillUpFilterCount() { return this.fillUpFilters.length; }
+    /**
+     * Reports whether isEmpty is true for the current value.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get isEmpty() { return this.pieces.length === 0; }
+    /**
+     * Handles the bounds operation used by StarMade blueprint and segment file parsing.
+     *
+     * @returns The computed StarMade-Decoder value.
+     */
+    get bounds() {
+        return {
+            min: { x: this.minX, y: this.minY, z: this.minZ },
+            max: { x: this.maxX, y: this.maxY, z: this.maxZ },
+            size: { x: this.sizeX, y: this.sizeY, z: this.sizeZ },
+        };
+    }
+    /**
+     * Handles the pieceAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the pieceAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    pieceAt(position) {
+        return this.pieces.find(piece => sameTemplatePosition(piece, position)) ?? null;
+    }
+    /**
+     * Handles the piecesOfType operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param type - Input value for the piecesOfType operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    piecesOfType(type) {
+        return this.pieces.filter(piece => piece.type === type).map(cloneTemplatePiece);
+    }
+    /**
+     * Handles the blockCountOf operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param type - Input value for the blockCountOf operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    blockCountOf(type) {
+        return this.pieces.reduce((count, piece) => count + (piece.type === type ? 1 : 0), 0);
+    }
+    /**
+     * Converts this value to pBlockTypes.
+     *
+     * @param limit - Input value for the topBlockTypes operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    topBlockTypes(limit = 10) {
+        const counts = new Map();
+        for (const piece of this.pieces) {
+            counts.set(piece.type, (counts.get(piece.type) ?? 0) + 1);
+        }
+        return [...counts.entries()]
+            .map(([type, count]) => ({ type, count }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, limit);
+    }
+    /**
+     * Returns Text.
+     *
+     * @param position - Input value for the getText operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    getText(position) {
+        return this.texts.get(templatePositionInputKey(position)) ?? null;
+    }
+    /**
+     * Handles the filterAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the filterAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    filterAt(position) {
+        const key = templatePositionInputKey(position);
+        const filter = this.filters.find(entry => entry.position === key);
+        return filter ? cloneTemplateFilter(filter) : null;
+    }
+    /**
+     * Handles the fillUpFilterAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the fillUpFilterAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    fillUpFilterAt(position) {
+        const key = templatePositionInputKey(position);
+        const filter = this.fillUpFilters.find(entry => entry.position === key);
+        return filter ? cloneTemplateFilter(filter) : null;
+    }
+    /**
+     * Handles the productionAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the productionAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    productionAt(position) {
+        const key = templatePositionInputKey(position);
+        const entry = this.production.find(item => item.position === key);
+        return entry ? { ...entry } : null;
+    }
+    /**
+     * Handles the productionLimitAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the productionLimitAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    productionLimitAt(position) {
+        const key = templatePositionInputKey(position);
+        const entry = this.productionLimits.find(item => item.position === key);
+        return entry ? { ...entry } : null;
+    }
+    /**
+     * Handles the controllersFor operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param target - Input value for the controllersFor operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    controllersFor(target) {
+        const key = templatePositionInputKey(target);
+        const connection = this.connections.find(entry => entry.from === key);
+        return connection ? connection.targets.map(templatePositionFromKey) : [];
+    }
+    /**
+     * Handles the controlledBy operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param controller - Input value for the controlledBy operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    controlledBy(controller) {
+        const key = templatePositionInputKey(controller);
+        return this.connections
+            .filter(connection => connection.targets.some(target => target === key))
+            .map(connection => templatePositionFromKey(connection.from));
+    }
+    /**
+     * Reports whether isConnected is true for the current value.
+     *
+     * @param controller - Input value for the isConnected operation.
+     * @param target - Input value for the isConnected operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    isConnected(controller, target) {
+        const controllerKey = templatePositionInputKey(controller);
+        const targetKey = templatePositionInputKey(target);
+        return this.connections.some(connection => connection.from === targetKey && connection.targets.some(value => value === controllerKey));
+    }
+    /**
+     * Returns a copy updated with Pieces.
+     *
+     * @param pieces - Input value for the withPieces operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withPieces(pieces) {
+        return new BlueprintTemplate({ ...this, pieces });
+    }
+    /**
+     * Returns a copy updated with Piece.
+     *
+     * @param piece - Input value for the withPiece operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withPiece(piece) {
+        const pieces = this.pieces.filter(existing => !sameTemplatePosition(existing, piece));
+        pieces.push(cloneTemplatePiece(piece));
+        return this.withPieces(pieces);
+    }
+    /**
+     * Handles the removePieceAt operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param position - Input value for the removePieceAt operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    removePieceAt(position) {
+        return this.withPieces(this.pieces.filter(piece => !sameTemplatePosition(piece, position)));
+    }
+    /**
+     * Returns a copy updated with Connections.
+     *
+     * @param connections - Input value for the withConnections operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withConnections(connections) {
+        return new BlueprintTemplate({ ...this, connections });
+    }
+    /**
+     * Handles the addConnection operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param controller - Input value for the addConnection operation.
+     * @param target - Input value for the addConnection operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    addConnection(controller, target) {
+        const controllerKey = templatePositionInputKey(controller);
+        const targetKey = templatePositionInputKey(target);
+        const connections = this.connections.map(cloneTemplateConnection);
+        const entry = connections.find(connection => connection.from === targetKey);
+        if (entry) {
+            if (!entry.targets.some(value => value === controllerKey)) {
+                entry.targets.push(controllerKey);
+            }
+        }
+        else {
+            connections.push({ from: targetKey, targets: [controllerKey] });
+        }
+        return this.withConnections(connections);
+    }
+    /**
+     * Handles the removeConnection operation used by StarMade blueprint and segment file parsing.
+     *
+     * @param controller - Input value for the removeConnection operation.
+     * @param target - Input value for the removeConnection operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    removeConnection(controller, target) {
+        const controllerKey = templatePositionInputKey(controller);
+        const targetKey = target === undefined ? null : templatePositionInputKey(target);
+        const connections = this.connections
+            .map(connection => targetKey === null || connection.from === targetKey
+            ? { from: connection.from, targets: connection.targets.filter(value => value !== controllerKey) }
+            : cloneTemplateConnection(connection))
+            .filter(connection => connection.targets.length > 0);
+        return this.withConnections(connections);
+    }
+    /**
+     * Returns a copy updated with Text.
+     *
+     * @param position - Input value for the withText operation.
+     * @param text - Input value for the withText operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withText(position, text) {
+        const texts = new Map(this.texts);
+        texts.set(templatePositionInputKey(position), text);
+        return new BlueprintTemplate({ ...this, texts });
+    }
+    /**
+     * Returns a copy updated with outText.
+     *
+     * @param position - Input value for the withoutText operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withoutText(position) {
+        const texts = new Map(this.texts);
+        texts.delete(templatePositionInputKey(position));
+        return new BlueprintTemplate({ ...this, texts });
+    }
+    /**
+     * Returns a copy updated with InventoryFilter.
+     *
+     * @param position - Input value for the withInventoryFilter operation.
+     * @param entries - Input value for the withInventoryFilter operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withInventoryFilter(position, entries) {
+        return new BlueprintTemplate({
+            ...this,
+            filters: upsertTemplateFilter(this.filters, templatePositionInputKey(position), entries),
+        });
+    }
+    /**
+     * Returns a copy updated with FillUpFilter.
+     *
+     * @param position - Input value for the withFillUpFilter operation.
+     * @param entries - Input value for the withFillUpFilter operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withFillUpFilter(position, entries) {
+        return new BlueprintTemplate({
+            ...this,
+            fillUpFilters: upsertTemplateFilter(this.fillUpFilters, templatePositionInputKey(position), entries),
+        });
+    }
+    /**
+     * Returns a copy updated with Production.
+     *
+     * @param position - Input value for the withProduction operation.
+     * @param type - Input value for the withProduction operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withProduction(position, type) {
+        const key = templatePositionInputKey(position);
+        const production = this.production.filter(entry => entry.position !== key);
+        if (type !== null) {
+            production.push({ position: key, type });
+        }
+        return new BlueprintTemplate({ ...this, production });
+    }
+    /**
+     * Returns a copy updated with ProductionLimit.
+     *
+     * @param position - Input value for the withProductionLimit operation.
+     * @param limit - Input value for the withProductionLimit operation.
+     * @returns The computed StarMade-Decoder value.
+     */
+    withProductionLimit(position, limit) {
+        const key = templatePositionInputKey(position);
+        const productionLimits = this.productionLimits.filter(entry => entry.position !== key);
+        if (limit !== null) {
+            productionLimits.push({ position: key, limit });
+        }
+        return new BlueprintTemplate({ ...this, productionLimits });
+    }
+}
+// ── Parser principal ──────────────────────────────────────────────────────────
+/**
+ * Parses Smtpl for StarMade blueprint and segment file parsing.
+ *
+ * @param data - Input value for the parseSmtpl operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+export function parseSmtpl(data) {
+    const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+    const r = BufferReader.from(buf);
+    const version = r.readInt8();
+    if (version < 1 || version > 6)
+        throw new DecodeError('E_UNSUPPORTED', `Unsupported SMTPL version ${version}`);
+    const minX = r.readInt32BE(), minY = r.readInt32BE(), minZ = r.readInt32BE();
+    const maxX = r.readInt32BE(), maxY = r.readInt32BE(), maxZ = r.readInt32BE();
+    const pieces = [];
+    const connections = [];
+    const texts = new Map();
+    const filters = [];
+    const production = [];
+    const productionLimits = [];
+    const fillUpFilters = [];
+    const piecesSize = r.readCount(version === 6 ? 16 : 15);
+    for (let i = 0; i < piecesSize; i++) {
+        const x = r.readInt32BE(), y = r.readInt32BE(), z = r.readInt32BE();
+        if (version === 6) {
+            pieces.push({ x, y, z, ...decodeBlockWord(r.readInt32BE()) });
+        }
+        else {
+            const a = r.readUInt8(), b = r.readUInt8(), c = r.readUInt8();
+            if (version >= 4) {
+                const word = a | (b << 8) | (c << 16);
+                pieces.push({ x, y, z, type: word & 0x7ff, hp: (word >>> 11) & 127,
+                    active: (word & 0x40000) !== 0, orientation: word >>> 19 });
+            }
+            else {
+                pieces.push(_decode3BytePiece(x, y, z, a, b, c));
+            }
+        }
+    }
+    // Retain the established compatibility with files ending between optional sections.
+    _readConnections(r, connections);
+    if (version >= 2)
+        _readTexts(r, texts);
+    if (version >= 3) {
+        filters.push(..._readFilters(r));
+        production.push(..._readProdMap(r));
+    }
+    if (version >= 5) {
+        productionLimits.push(..._readProdLimitMap(r));
+        fillUpFilters.push(..._readFilters(r));
+    }
+    // Every collection above was created solely for this decode. Adopting it avoids
+    // cloning thousands of piece objects a second time before the caller sees them.
+    return adoptDecodedTemplate({
+        version,
+        minX, minY, minZ, maxX, maxY, maxZ,
+        pieces,
+        connections,
+        texts,
+        filters,
+        production,
+        productionLimits,
+        fillUpFilters,
+    });
+}
+/** Builds the same model from parser-owned collections without a redundant clone. */
+function adoptDecodedTemplate(input) {
+    return Object.assign(Object.create(BlueprintTemplate.prototype), input);
+}
+// ── Block decoding ─────────────────────────────────────────────────────────────
+/**
+ * Parses 3BytePiece for StarMade blueprint and segment file parsing.
+ *
+ * @param x - Input value for the _decode3BytePiece operation.
+ * @param y - Input value for the _decode3BytePiece operation.
+ * @param z - Input value for the _decode3BytePiece operation.
+ * @param b0 - Input value for the _decode3BytePiece operation.
+ * @param b1 - Input value for the _decode3BytePiece operation.
+ * @param b2 - Input value for the _decode3BytePiece operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function _decode3BytePiece(x, y, z, b0, b1, b2) {
+    const u0 = b0 & 0xff, u1 = b1 & 0xff, u2 = b2 & 0xff;
+    const type = u2 + ((u1 & 0x07) * 256);
+    const hp = ((u1 & 0xf8) >> 3) | ((u0 & 0x07) << 5);
+    const active = (u0 & 0x08) === 0;
+    const orientation = (u0 >> 4) & 0x0f;
+    return { x, y, z, type, hp, active, orientation };
+}
+// ── Sections communes ─────────────────────────────────────────────────────────
+/**
+ * Reads Connections from the StarMade binary representation.
+ *
+ * @param r - Input value for the _readConnections operation.
+ * @param out - Input value for the _readConnections operation.
+ */
+function _readConnections(r, out) {
+    if (r.isEOF())
+        return;
+    const size = r.readCount(12);
+    for (let i = 0; i < size; i++) {
+        const key = r.readInt64BE();
+        const lSize = r.readCount(8);
+        const targets = [];
+        for (let j = 0; j < lSize; j++)
+            targets.push(r.readInt64BE());
+        out.push({ from: key, targets });
+    }
+}
+/**
+ * Reads Texts from the StarMade binary representation.
+ *
+ * @param r - Input value for the _readTexts operation.
+ * @param out - Input value for the _readTexts operation.
+ */
+function _readTexts(r, out) {
+    if (r.isEOF())
+        return;
+    const size = r.readCount(10);
+    for (let i = 0; i < size; i++) {
+        const key = r.readInt64BE();
+        const text = r.readJavaModifiedUTF();
+        out.set(key, text);
+    }
+}
+/**
+ * Reads Filters from the StarMade binary representation.
+ *
+ * @param r - Input value for the _readFilters operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function _readFilters(r) {
+    if (r.isEOF())
+        return [];
+    const filters = [];
+    const size = r.readCount(12);
+    for (let i = 0; i < size; i++) {
+        const position = r.readInt64BE();
+        const lSize = r.readCount(6);
+        const entries = [];
+        for (let j = 0; j < lSize; j++) {
+            entries.push({
+                type: r.readInt16BE(),
+                count: r.readInt32BE(),
+            });
+        }
+        filters.push({ position, entries });
+    }
+    return filters;
+}
+/**
+ * Reads ProdMap from the StarMade binary representation.
+ *
+ * @param r - Input value for the _readProdMap operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function _readProdMap(r) {
+    if (r.isEOF())
+        return [];
+    const entries = [];
+    const size = r.readCount(10);
+    for (let i = 0; i < size; i++) {
+        entries.push({
+            position: r.readInt64BE(),
+            type: r.readInt16BE(),
+        });
+    }
+    return entries;
+}
+/**
+ * Reads ProdLimitMap from the StarMade binary representation.
+ *
+ * @param r - Input value for the _readProdLimitMap operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function _readProdLimitMap(r) {
+    if (r.isEOF())
+        return [];
+    const entries = [];
+    const size = r.readCount(12);
+    for (let i = 0; i < size; i++) {
+        entries.push({
+            position: r.readInt64BE(),
+            limit: r.readInt32BE(),
+        });
+    }
+    return entries;
+}
+/**
+ * Normalizes BlueprintTemplate for StarMade blueprint and segment file parsing.
+ *
+ * @param file - Input value for the normalizeBlueprintTemplate operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+export function normalizeBlueprintTemplate(file) {
+    return file instanceof BlueprintTemplate ? file : new BlueprintTemplate(file);
+}
+/**
+ * Handles the templatePositionKey operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param position - Input value for the templatePositionKey operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+export function templatePositionKey(position) {
+    return (BigInt(position.z & 0xffff) << 32n)
+        + (BigInt(position.y & 0xffff) << 16n)
+        + BigInt(position.x & 0xffff);
+}
+/**
+ * Handles the templatePositionFromKey operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param key - Input value for the templatePositionFromKey operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+export function templatePositionFromKey(key) {
+    return {
+        x: signed16(Number(key & 0xffffn)),
+        y: signed16(Number((key >> 16n) & 0xffffn)),
+        z: signed16(Number((key >> 32n) & 0xffffn)),
+    };
+}
+/**
+ * Handles the templatePositionInputKey operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param position - Input value for the templatePositionInputKey operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function templatePositionInputKey(position) {
+    return typeof position === 'bigint' ? position : templatePositionKey(position);
+}
+/**
+ * Handles the signed16 operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param value - Input value for the signed16 operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function signed16(value) {
+    return value >= 0x8000 ? value - 0x10000 : value;
+}
+/**
+ * Handles the sameTemplatePosition operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param left - Input value for the sameTemplatePosition operation.
+ * @param right - Input value for the sameTemplatePosition operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function sameTemplatePosition(left, right) {
+    return left.x === right.x && left.y === right.y && left.z === right.z;
+}
+/**
+ * Handles the cloneTemplatePiece operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param piece - Input value for the cloneTemplatePiece operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function cloneTemplatePiece(piece) {
+    return { ...piece };
+}
+/**
+ * Handles the cloneTemplateConnection operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param connection - Input value for the cloneTemplateConnection operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function cloneTemplateConnection(connection) {
+    return { from: connection.from, targets: [...connection.targets] };
+}
+/**
+ * Handles the cloneTemplateFilter operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param filter - Input value for the cloneTemplateFilter operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function cloneTemplateFilter(filter) {
+    return {
+        position: filter.position,
+        entries: filter.entries.map(entry => ({ ...entry })),
+    };
+}
+/**
+ * Handles the cloneTemplateFilters operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param filters - Input value for the cloneTemplateFilters operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function cloneTemplateFilters(filters) {
+    return filters.map(cloneTemplateFilter);
+}
+/**
+ * Handles the upsertTemplateFilter operation used by StarMade blueprint and segment file parsing.
+ *
+ * @param filters - Input value for the upsertTemplateFilter operation.
+ * @param position - Input value for the upsertTemplateFilter operation.
+ * @param entries - Input value for the upsertTemplateFilter operation.
+ * @returns The computed StarMade-Decoder value.
+ */
+function upsertTemplateFilter(filters, position, entries) {
+    const next = filters.filter(filter => filter.position !== position).map(cloneTemplateFilter);
+    if (entries.length > 0) {
+        next.push({
+            position,
+            entries: entries.map(entry => ({ ...entry })),
+        });
+    }
+    return next;
+}

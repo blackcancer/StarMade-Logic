@@ -1,0 +1,4 @@
+﻿"Reference","Label","BlockType","X","Y","Z","Orientation","InitialActive","HasText","InitialText"
+"n1","Controller example","405","0","0","0","0","false","false",""
+"n2","Source Display","479","2","0","0","0","false","true","[ADD]Hello"
+"n3","Target Display","479","4","0","0","0","false","true","Status: "

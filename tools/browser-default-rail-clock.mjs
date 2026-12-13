@@ -1,0 +1,86 @@
+/** @fileoverview Browser acceptance for the default rail clock and initial signal rendering. */
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE??'playwright');
+const root=fileURLToPath(new URL('../',import.meta.url));
+const output=path.join(root,'evidence/default-rail-clock');
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:false,
+  args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1600,height:1000}});
+const errors=[];page.on('pageerror',error=>errors.push(String(error)));
+try {
+  if(process.env.STARMADE_LOGIC_URL)await page.goto(process.env.STARMADE_LOGIC_URL,{waitUntil:'load'});
+  else await page.setContent(await readFile(path.join(root,'offline/StarMade-Logic.html'),'utf8'),{waitUntil:'load'});
+  assert.equal(await page.locator('#project-name').innerText(),'Rail clock');
+  assert.equal(await page.locator('#block-count').innerText(),'22');
+  const schematic=await page.locator('#diagram > svg').innerHTML();
+  assert.equal((schematic.match(/data-schematic-symbol/g)??[]).length,22);
+  assert.equal(await page.locator('#diagram [data-block-id].sim-on').count(),8);
+  assert.equal(await page.locator('#diagram [data-wire]').count(),25);
+  assert(await page.locator('#diagram [data-junction]').count()>0);
+  assert(await page.locator('#diagram [data-wire][data-bridge-count]:not([data-bridge-count="0"])').count()>0);
+  for(const id of ['n14','n15','n16','n17'])assert.equal(await page.locator(`#diagram [data-block-id="${id}"] [data-port]`).count(),2);
+  await page.screenshot({path:path.join(output,'schematic-contacts.png')});
+  await page.locator('#diagram [data-block-id="n1"] [data-port="output"]').click();
+  await page.locator('#diagram [data-block-id="n2"] [data-port="input"]').click();
+  assert.equal(await page.locator('#diagram [data-wire]').count(),26);
+  await page.locator('#undo').click();
+  assert.equal(await page.locator('#diagram [data-wire]').count(),25);
+  await page.locator('[data-view="timeline"]').click();
+  assert.equal(await page.locator('[data-signal-lane="true"]').count(),22);
+  assert.match(await page.locator('#diagram').innerText(),/Initial states only/);
+  await page.screenshot({path:path.join(output,'signal-initial.png')});
+  await page.locator('#sim-reset').click();
+  await page.waitForFunction(()=>document.querySelector('#sim-status')?.textContent==='Rail contact preview');
+  await page.locator('#sim-step').click();
+  await page.waitForFunction(()=>document.querySelector('#sim-time')?.textContent?.startsWith('Step 1 ·'));
+  assert.match(await page.locator('#sim-time').innerText(),/tick — · contact rail sans durée/);
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/OFF/);
+  await page.locator('#sim-step').click();
+  await page.waitForFunction(()=>document.querySelector('#sim-time')?.textContent?.startsWith('Step 2 ·'));
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/ON/);
+  await page.locator('#sim-prev').click();
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/OFF/);
+  await page.locator('#sim-step').click();
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/ON/);
+  await page.keyboard.press('ArrowLeft');
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/OFF/);
+  await page.keyboard.press('ArrowRight');
+  assert.match(await page.locator('#diagram [data-block-id="n21"] title').textContent(),/ON/);
+  await page.locator('#sim-run').click();
+  await page.waitForFunction(()=>Number(document.querySelector('#sim-time')?.textContent?.match(/^Step (\d+)/)?.[1])>=4);
+  await page.locator('#sim-pause').click();
+  await page.screenshot({path:path.join(output,'signal-playback.png')});
+  await page.locator('[data-view="native"]').click();
+  await page.locator('#native-files').setInputFiles(process.env.STARMADE_DIR);
+  await page.waitForFunction(()=>globalThis.SML_NATIVE_VIEW_DIAGNOSTICS()?.rendered>4,{timeout:60000});
+  const before=await page.evaluate(()=>globalThis.SML_NATIVE_VIEW_DIAGNOSTICS());
+  assert.equal(before.nativeBlocks,22);
+  assert.equal(before.shaderErrors.length,0);
+  await page.screenshot({path:path.join(output,'native-playback.png')});
+  await page.locator('#sim-reset').click();
+  await page.waitForFunction(()=>document.querySelector('#sim-time')?.textContent?.startsWith('Step 0 ·'));
+  await page.screenshot({path:path.join(output,'native-initial.png')});
+  await page.locator('[data-library="placed"]').click();
+  await page.locator('#block-list [data-block-id="n2"]').click();
+  await page.locator('#properties [name="active"]').uncheck();
+  await page.locator('#properties button[type="submit"]').click();
+  await page.waitForFunction(count=>globalThis.SML_NATIVE_VIEW_DIAGNOSTICS()?.geometryBuilds>count,before.geometryBuilds);
+  const after=await page.evaluate(()=>globalThis.SML_NATIVE_VIEW_DIAGNOSTICS());
+  assert.equal(after.nativeBlocks,22);
+  assert.equal(after.shaderErrors.length,0);
+  assert.deepEqual(errors,[]);
+  await writeFile(path.join(output,'browser.json'),JSON.stringify({status:'PASS',blocks:22,initialOn:8,signalLanes:22,
+    nativeGeometryBuildsBefore:before.geometryBuilds,nativeGeometryBuildsAfter:after.geometryBuilds,errors},null,2)+'\n');
+  console.log('PASS: default rail clock and initial signal rendering in schematic, timeline and native 3D.');
+} catch(error) {
+  await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});
+  await writeFile(path.join(output,'browser.json'),JSON.stringify({status:'FAIL',error:String(error),errors},null,2)+'\n');
+  throw error;
+} finally {await browser.close();}

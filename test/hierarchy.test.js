@@ -1,0 +1,104 @@
+/** @fileoverview Explicit group ancestry and folding across native connections. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {LogicDocument,writeProject,readProject,exportSchematicSvg,simulationFingerprint,duplicateBlocks,insertTemplate,removeBlocks} from '../src/index.js';
+import {reparentGroup,nestSelection,defineGroup,ungroup,extractGroup,moveGroup} from '../src/commands/CircuitEdits.js';
+import {appFixture} from './support/app-fixture.mjs';
+
+const settings=name=>({name,note:'',colour:'#86acd1',collapsed:false});
+const ids=['n1','n2','n3','n4','n5'];
+let base=LogicDocument.create();
+for(let x=0;x<5;x++)base=base.addBlock({x,y:0,z:0},407).updateBlock(ids[x],{layout:{x:x*230,y:0}});
+for(let i=1;i<5;i++)base=base.connect(ids[i-1],ids[i]);
+const groups=doc=>doc.readOnly().groups;
+function nested(){
+ const pair=nestSelection(base,ids.slice(1,3),settings('Pair'));
+ const stage=nestSelection(pair,ids.slice(1,4),settings('Stage'));
+ return nestSelection(stage,['n2'],settings('Input'));
+}
+test('nested selections adopt complete peers, reject ambiguous overlap and invalid ancestry',()=>{
+ const d=nested();
+ assert.deepEqual(groups(d).map(g=>g.parent),[1,undefined,0]);
+ assert.deepEqual(readProject(writeProject(d)).snapshot(),d.snapshot());
+ assert.equal(simulationFingerprint(d),simulationFingerprint(base));
+ assert.throws(()=>nestSelection(d,['n3','n4'],settings('Overlap')),/already|overlap/);
+ assert.throws(()=>defineGroup(d,['n2'],{...settings('Broken'),parent:9}),/parent/);
+ assert.throws(()=>defineGroup(d,['n2'],{...settings('Cycle'),parent:2},2),/cycle/i);
+ assert.throws(()=>defineGroup(d,['n5'],{...settings('Missing'),parent:1}),/parent/);
+ assert.throws(()=>defineGroup(d,['n2','n2'],settings('Duplicate'),2));
+ const root=nestSelection(d,ids,settings('System'));
+ assert.equal(groups(root)[1].parent,3);
+ const sibling=nestSelection(d,['n4'],settings('Other'));
+ assert.equal(groups(sibling)[3].parent,1);
+ assert.throws(()=>reparentGroup(d,1,2),/Cycle/);
+ const swapped=reparentGroup(sibling,2,3);
+ assert.throws(()=>reparentGroup(d,0,20),/parent/);
+ assert.equal(groups(reparentGroup(d,2,1))[2].parent,1);
+ assert.deepEqual(groups(swapped)[3].members,['n4','n2']);
+ assert.deepEqual(groups(swapped)[0].members,['n3']);
+ assert.deepEqual(groups(swapped)[1].members,['n2','n3','n4']);
+ assert.deepEqual(groups(ungroup(d,0)).map(g=>g.parent),[undefined,0]);
+ assert.deepEqual(groups(ungroup(d,1)).map(g=>g.parent),[undefined,0]);
+ assert.deepEqual(groups(removeBlocks(d,['n2','n3'])).map(g=>g.name),['Stage']);
+});
+test('branches keep ancestry through duplication, extraction, insertion, movement and folding',()=>{
+ const d=nested(),delta={x:0,y:1,z:0};
+ const copy=duplicateBlocks(d,ids.slice(1,4),delta);
+ assert.deepEqual(groups(copy.document).slice(3).map(g=>g.parent),[4,undefined,3]);
+ const part=extractGroup(d,0);
+ assert.deepEqual(groups(part.document).map(g=>g.parent),[undefined,0]);
+ assert.equal(part.boundary,2);
+ const inserted=insertTemplate(d,part.document,delta);
+ assert.deepEqual(groups(inserted.document).slice(3).map(g=>g.parent),[undefined,3]);
+ const moved=moveGroup(d,1,{x:15,y:60});
+ assert.equal(moved.block('n2').layout.y,60);assert.equal(moved.block('n5').layout.y,0);
+ assert.deepEqual(moved.getEdges(),d.getEdges());
+ const fold=(doc,i)=>defineGroup(doc,groups(doc)[i].members,{...groups(doc)[i],collapsed:true},i);
+ const inner=fold(d,0),outer=fold(inner,1),svg=exportSchematicSvg(outer);
+ assert.equal((svg.match(/data-group-frame=/g)??[]).length,1);
+ assert.equal((svg.match(/data-wire="true"/g)??[]).length,2);
+ assert.match(svg,/data-module="1"/);assert.doesNotMatch(svg,/data-block-id="n3"/);
+ assert.equal((exportSchematicSvg(inner).match(/data-wire="true"/g)??[]).length,3);
+ assert.match(exportSchematicSvg(inner),/data-module="0"/);
+ const all=nestSelection(base,ids,settings('All'));
+ const wrapped=nestSelection(all,ids,settings('Envelope'));
+ assert.throws(()=>reparentGroup(wrapped,0,undefined),/empty parent/);
+ assert.equal(groups(extractGroup(wrapped,0).document).length,1);
+ assert.doesNotMatch(exportSchematicSvg(fold(wrapped,0)),/Infinity|NaN/);
+ assert.equal((exportSchematicSvg(d).match(/data-group-frame=/g)??[]).length,3);
+});
+test('Placed lists each member once and reveals a nested block without losing fold history',async()=>{
+ const t=await appFixture(),{$,click,event}=t;
+ try{
+  await t.open(nested());
+  const tree=selector=>$('group-tree').querySelector(selector);
+  assert.equal($('group-tree').querySelectorAll('[data-member]').length,3);
+  assert(tree('[data-index="1"] > [data-index="0"] > [data-index="2"] > [data-member=n2]'));
+  tree('[data-index="0"] [data-fold]').click();
+  tree('[data-index="1"] [data-fold]').click();
+  assert.equal($('diagram').querySelectorAll('[data-module]').length,1);
+  tree('[data-member=n2]').click();
+  assert.equal($('inspector-reference').value,'CLK2');
+  assert.equal($('diagram').querySelectorAll('[data-module]').length,0);
+  click('undo');assert($('diagram').querySelector('[data-module="1"]'));
+  tree('[data-index="0"] [data-pick]').click();
+  assert.equal($('selection-count').textContent,'2 selected');
+  tree('[data-index="2"] [data-settings]').click();
+  assert.equal($('group-parent').value,'0');
+  $('group-parent').value='';click('group-apply');
+  assert(tree(':scope > [data-index="2"]'));click('undo');
+  tree('[data-index="1"] [data-settings]').click();
+  assert.equal($('group-parent').options.length,1);click('group-close');
+  tree('[data-index="2"] [data-settings]').click();
+  $('group-parent').value='1';click('group-apply');
+  assert(tree('[data-index="1"] > [data-index="2"]'));click('undo');
+  click('select-all');click('group-selection');$('group-name').value='Top';click('group-apply');
+  assert(tree('[data-index="3"] > [data-index="1"]'));
+  event($('diagram').querySelector('[data-block-id=n2]'),'contextmenu',{});
+  [...$('native-context-menu').children].find(b=>b.textContent==='Edit group…').click();
+  assert.equal($('group-name').value,'Input');click('group-close');
+  tree('[data-index="3"] [data-settings]').click();click('group-remove');
+  assert.equal($('group-tree').querySelectorAll('details').length,3);
+  assert.deepEqual(t.errors,[]);
+ }finally{t.close();}
+});

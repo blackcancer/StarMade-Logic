@@ -1,0 +1,49 @@
+name: Validate Logic
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - run: npm ci --no-fund --ignore-scripts
+      - run: npm audit --audit-level=low
+      - run: npm run test:fixtures
+      - run: npm run sdk:install
+      - run: npm run test:assets
+      - run: npm run test:integration
+      - name: Rebuild runtime and portable HTML
+        run: |
+          npm run build:native
+          npm run build:qr
+          npm run build:offline
+          git diff --exit-code --stat -- assets vendor web offline
+      - run: npm run package:check
+      - name: Validate source and enforce 100% lines and branches per file
+        run: npm run validate
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: coverage
+          path: |
+            evidence/full-coverage/coverage-summary.json
+            evidence/full-coverage/gate.json
+            evidence/full-coverage/run.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: logic-release
+          path: release/v*/
+          if-no-files-found: error

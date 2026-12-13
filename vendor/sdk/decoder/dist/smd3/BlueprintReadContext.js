@@ -1,0 +1,203 @@
+import { crc32, inflateRawSync } from 'node:zlib';
+import { DecodeError, boundedInteger, reportDecodeFailure } from '../core/DecodeError.js';
+import { parseSmd3, BLOCK_COUNT } from './Smd3Parser.js';
+/** Shared parsing context; instantiate once per archive or folder operation. */
+export class BlueprintReadContext {
+    options;
+    mode;
+    diagnostics = [];
+    maxInputBytes;
+    maxEntryBytes;
+    maxTotalBytes;
+    maxEntries;
+    maxEntities;
+    maxDepth;
+    maxBlocks;
+    /** Nested GZIP Tags share the same byte allowance as archive/folder entries. */
+    tagOptions;
+    byteBudget;
+    blocks = 0;
+    entities = 0;
+    files = 0;
+    /**
+     * Creates validated budgets with conservative configurable defaults.
+     * @param options - Operation-local budgets and strict/recovery policy.
+     * @throws {DecodeError} For invalid options.
+     */
+    constructor(options = {}) {
+        this.options = options;
+        this.mode = options.mode ?? 'strict';
+        if (this.mode !== 'strict' && this.mode !== 'recover')
+            throw new DecodeError('E_RANGE', 'Invalid blueprint parsing mode');
+        this.maxInputBytes = boundedInteger(options.maxInputBytes ?? 256 * 1024 * 1024, 'maxInputBytes');
+        this.maxEntryBytes = boundedInteger(options.maxEntryBytes ?? 128 * 1024 * 1024, 'maxEntryBytes');
+        this.maxTotalBytes = boundedInteger(options.maxTotalBytes ?? 512 * 1024 * 1024, 'maxTotalBytes');
+        this.maxEntries = boundedInteger(options.maxEntries ?? 10000, 'maxEntries');
+        this.maxEntities = boundedInteger(options.maxEntities ?? 1024, 'maxEntities');
+        this.maxDepth = boundedInteger(options.maxDepth ?? 64, 'maxDepth', 256);
+        this.maxBlocks = boundedInteger(options.maxBlocks ?? 16 * 1024 * 1024, 'maxBlocks');
+        this.byteBudget = { remainingBytes: this.maxTotalBytes };
+        this.tagOptions = {
+            factories: options.tagFactories,
+            maxInflatedBytes: this.maxEntryBytes, sharedInflationBudget: this.byteBudget,
+            sharedNodeBudget: { remainingNodes: boundedInteger(options.maxTagNodes ?? 1_000_000, 'maxTagNodes') },
+        };
+    }
+    /**
+     * Accounts for an entity before descending into its children.
+     * @param depth - Root depth is zero.
+     * @throws {DecodeError} If an entity or depth limit is exceeded.
+     */
+    enterEntity(depth) {
+        if (depth > this.maxDepth || ++this.entities > this.maxEntities)
+            throw new DecodeError('E_LIMIT', 'Blueprint entity/depth budget exceeded');
+    }
+    /**
+     * Charges bytes before allocation or decompression.
+     * @param size - Declared or filesystem byte length.
+     * @throws {DecodeError} If an entry or aggregate byte budget is exceeded.
+     */
+    chargeBytes(size) {
+        boundedInteger(size, 'entry byte length');
+        if (size > this.maxEntryBytes || size > this.byteBudget.remainingBytes)
+            throw new DecodeError('E_LIMIT', 'Blueprint byte budget exceeded');
+        this.byteBudget.remainingBytes -= size;
+    }
+    /**
+     * Runs one record operation, reporting every recovery omission.
+     * @param path - Relative source path.
+     * @param operation - Read/parse operation.
+     * @param fallback - Value returned only in recovery mode after a failure.
+     * @returns The decoded value, or explicit recovery fallback.
+     * @throws {DecodeError} In strict mode or on any budget exhaustion.
+     */
+    attempt(path, operation, fallback) {
+        try {
+            return operation();
+        }
+        catch (error) {
+            reportDecodeFailure(error, this.mode, this.diagnostics, { path });
+            return fallback;
+        }
+    }
+    /**
+     * Checks the ZIP central directory before AdmZip allocates entry objects.
+     * @param bytes - Complete archive bytes.
+     * @throws {DecodeError} For invalid directories, unsupported ZIP64/multi-disk archives or entry-budget exhaustion.
+     */
+    preflightArchive(bytes) {
+        let end = -1;
+        for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+            if (bytes.readUInt32LE(i) === 0x06054b50 && i + 22 + bytes.readUInt16LE(i + 20) === bytes.length) {
+                end = i;
+                break;
+            }
+        }
+        if (end < 0)
+            throw new DecodeError('E_FORMAT', 'Missing ZIP end-of-directory record');
+        const count = bytes.readUInt16LE(end + 10);
+        const size = bytes.readUInt32LE(end + 12), start = bytes.readUInt32LE(end + 16);
+        if (count === 0xffff || size === 0xffffffff || start === 0xffffffff ||
+            bytes.readUInt16LE(end + 4) !== 0 || bytes.readUInt16LE(end + 6) !== 0 ||
+            bytes.readUInt16LE(end + 8) !== count) {
+            throw new DecodeError('E_UNSUPPORTED', 'ZIP64 and multi-disk blueprints are not supported');
+        }
+        if (count > this.maxEntries)
+            throw new DecodeError('E_LIMIT', 'ZIP entry count budget exceeded');
+        if (start + size > end)
+            throw new DecodeError('E_TRUNCATED', 'Invalid ZIP directory bounds');
+        let offset = start;
+        for (let i = 0; i < count; i++) {
+            if (offset + 46 > start + size || bytes.readUInt32LE(offset) !== 0x02014b50)
+                throw new DecodeError('E_FORMAT', 'Invalid ZIP directory entry');
+            offset += 46 + bytes.readUInt16LE(offset + 28) + bytes.readUInt16LE(offset + 30) + bytes.readUInt16LE(offset + 32);
+            if (offset > start + size)
+                throw new DecodeError('E_TRUNCATED', 'Truncated ZIP directory entry');
+        }
+        if (offset !== start + size)
+            throw new DecodeError('E_FORMAT', 'ZIP directory entry count mismatch');
+    }
+    /**
+     * Charges one filesystem input file before opening it.
+     * @throws {DecodeError} If the per-operation file count is exceeded.
+     */
+    chargeFile() {
+        if (++this.files > this.maxEntries)
+            throw new DecodeError('E_LIMIT', 'Blueprint file count budget exceeded');
+    }
+    /**
+     * Validates a ZIP inventory before any entry is decompressed.
+     * @param entries - Complete central directory entries.
+     * @throws {DecodeError} For duplicate, unsafe or oversized paths/entries.
+     */
+    validateEntries(entries) {
+        if (entries.length > this.maxEntries)
+            throw new DecodeError('E_LIMIT', 'ZIP entry count budget exceeded');
+        const names = new Set();
+        let total = 0;
+        for (const entry of entries) {
+            const name = entry.entryName;
+            const parts = name.replace(/\/$/, '').split('/');
+            if (!name || name.length > 4096 || /[\\\0:]/.test(name) || parts.some(p => p === '' || p === '.' || p === '..')) {
+                throw new DecodeError('E_FORMAT', 'Unsafe or ambiguous ZIP entry path', { path: name });
+            }
+            if (names.has(name))
+                throw new DecodeError('E_FORMAT', 'Duplicate ZIP entry name', { path: name });
+            names.add(name);
+            const size = boundedInteger(entry.header.size, 'ZIP entry size');
+            total += size;
+            if (size > this.maxEntryBytes || total > this.maxTotalBytes)
+                throw new DecodeError('E_LIMIT', 'ZIP declared byte budget exceeded', { path: name });
+        }
+    }
+    /**
+     * Inflates an entry with a hard output bound and verifies its checksum.
+     * @param entry - An unmodified ZIP entry validated by validateEntries.
+     * @returns Exact entry contents.
+     * @throws {DecodeError} For unsupported compression, invalid CRC/length, or a budget limit.
+     */
+    readZipEntry(entry) {
+        const header = entry.header;
+        this.chargeBytes(header.size);
+        if ((header.flags & 1) !== 0)
+            throw new DecodeError('E_UNSUPPORTED', 'Encrypted ZIP entries are not supported');
+        const compressed = entry.getCompressedData();
+        if (compressed.length !== header.compressedSize)
+            throw new DecodeError('E_TRUNCATED', 'Truncated ZIP compressed data');
+        let data;
+        if (header.method === 0) {
+            if (compressed.length !== header.size)
+                throw new DecodeError('E_FORMAT', 'Invalid stored ZIP entry size');
+            data = Buffer.from(compressed);
+        }
+        else if (header.method === 8) {
+            try {
+                data = inflateRawSync(compressed, { maxOutputLength: Math.max(1, header.size) });
+            }
+            catch (cause) {
+                throw new DecodeError('E_FORMAT', 'Invalid or oversized ZIP payload', { cause });
+            }
+        }
+        else
+            throw new DecodeError('E_UNSUPPORTED', `ZIP method ${header.method} is not supported`);
+        if (data.length !== header.size || crc32(data) !== (header.crc >>> 0))
+            throw new DecodeError('E_FORMAT', 'ZIP entry size or CRC32 mismatch');
+        return data;
+    }
+    /**
+     * Decodes a region while sharing the archive-wide block budget.
+     * @param data - Region bytes.
+     * @param path - Relative entry path for diagnostics.
+     * @returns The region, including completeness flags in recovery mode.
+     * @throws {DecodeError} For strict failures or block-budget exhaustion.
+     */
+    readSegments(data, path) {
+        const file = parseSmd3(data, { ...this.options.segmentOptions, mode: this.mode, maxBlocks: this.maxBlocks - this.blocks });
+        this.blocks += file.usedSlots * BLOCK_COUNT;
+        if (this.blocks > this.maxBlocks)
+            throw new DecodeError('E_LIMIT', 'Blueprint block budget exceeded');
+        for (const d of file.diagnostics)
+            this.diagnostics.push({ ...d, path: `${path}:${d.path}` });
+        return file;
+    }
+}

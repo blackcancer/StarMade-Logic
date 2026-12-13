@@ -1,0 +1,136 @@
+{
+  "format": "starmade-logic",
+  "schemaVersion": 1,
+  "name": "Display authoring example",
+  "profile": "starmade-open-e5a3b49",
+  "templateVersion": 5,
+  "nextId": 8,
+  "bounds": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "max": {
+      "x": 31,
+      "y": 31,
+      "z": 31
+    }
+  },
+  "blocks": [
+    {
+      "id": "n1",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "type": 405,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Controller example",
+      "layout": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "type": 479,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Source Display",
+      "layout": {
+        "x": 210,
+        "y": 0
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "type": 479,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Target Display",
+      "layout": {
+        "x": 420,
+        "y": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "n4",
+      "target": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n5",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "target": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n7",
+          "position": {
+            "x": 2,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "position": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "initial": "[ADD]Hello"
+    },
+    {
+      "position": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "initial": "Status: "
+    }
+  ],
+  "filters": [],
+  "production": [],
+  "productionLimits": [],
+  "fillUpFilters": []
+}

@@ -1,0 +1,334 @@
+{
+  "format": "starmade-logic",
+  "schemaVersion": 1,
+  "name": "Display writes and delayed logic",
+  "profile": "starmade-open-e5a3b49",
+  "templateVersion": 5,
+  "nextId": 24,
+  "bounds": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "max": {
+      "x": 31,
+      "y": 31,
+      "z": 31
+    }
+  },
+  "blocks": [
+    {
+      "id": "n1",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "type": 405,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Write trigger",
+      "layout": {
+        "x": 0,
+        "y": 120
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "type": 479,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Command Display",
+      "layout": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "type": 479,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Status Display",
+      "layout": {
+        "x": 260,
+        "y": 0
+      }
+    },
+    {
+      "id": "n4",
+      "position": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      },
+      "type": 410,
+      "hp": 127,
+      "active": true,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Inverter",
+      "layout": {
+        "x": 260,
+        "y": 120
+      }
+    },
+    {
+      "id": "n5",
+      "position": {
+        "x": 2,
+        "y": 3,
+        "z": 0
+      },
+      "type": 667,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Memory",
+      "layout": {
+        "x": 260,
+        "y": 240
+      }
+    },
+    {
+      "id": "n6",
+      "position": {
+        "x": 4,
+        "y": 3,
+        "z": 0
+      },
+      "type": 407,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Delay 14 ticks",
+      "layout": {
+        "x": 260,
+        "y": 360
+      }
+    },
+    {
+      "id": "n7",
+      "position": {
+        "x": 6,
+        "y": 3,
+        "z": 0
+      },
+      "type": 405,
+      "hp": 127,
+      "active": true,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Inverted output",
+      "layout": {
+        "x": 520,
+        "y": 120
+      }
+    },
+    {
+      "id": "n8",
+      "position": {
+        "x": 8,
+        "y": 3,
+        "z": 0
+      },
+      "type": 405,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Memory output",
+      "layout": {
+        "x": 520,
+        "y": 240
+      }
+    },
+    {
+      "id": "n9",
+      "position": {
+        "x": 10,
+        "y": 3,
+        "z": 0
+      },
+      "type": 405,
+      "hp": 127,
+      "active": false,
+      "orientation": 0,
+      "extra": 0,
+      "label": "Delayed output",
+      "layout": {
+        "x": 520,
+        "y": 360
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "n10",
+      "target": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n11",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n12",
+      "target": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n13",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n14",
+      "target": {
+        "x": 2,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n15",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n16",
+      "target": {
+        "x": 4,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n17",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n18",
+      "target": {
+        "x": 6,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n19",
+          "position": {
+            "x": 0,
+            "y": 3,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n20",
+      "target": {
+        "x": 8,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n21",
+          "position": {
+            "x": 2,
+            "y": 3,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "n22",
+      "target": {
+        "x": 10,
+        "y": 3,
+        "z": 0
+      },
+      "controllers": [
+        {
+          "id": "n23",
+          "position": {
+            "x": 4,
+            "y": 3,
+            "z": 0
+          }
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "position": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "initial": "[ADD] READY"
+    },
+    {
+      "position": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "initial": "Status:"
+    }
+  ],
+  "filters": [],
+  "production": [],
+  "productionLimits": [],
+  "fillUpFilters": []
+}

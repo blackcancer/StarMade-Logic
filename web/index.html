@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>StarMade-Logic — Circuit Workbench</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="/web/favicon.svg"/>
+<link href="/web/style.css" rel="stylesheet"/>
+<script src="/web/app.js" type="module"></script>
+</head>
+<body>
+<header>
+<div class="brand"><h1 aria-label="StarMade Logic"><svg xmlns="http://www.w3.org/2000/svg" class="brand-mark" role="img" viewBox="0 0 345 112"><title>StarMade Logic</title><g data-logic-mark="">
+<path fill="#91efff" d="M8 36 53 13 98 36 53 59Z"/>
+<path fill="#31d4ff" d="M8 42 50 64V108L8 86Z"/>
+<path fill="#408aff" d="M56 64 98 42V86L56 108Z"/>
+<path fill="#101823" d="M17 55 25 59V80L43 89V97L17 84Z"/>
+<path fill="none" stroke="#101823" stroke-width="5.5" d="M56 84 67 78V67L81 60V82L94 75"/>
+<circle cx="94" cy="75" r="5" fill="#101823"/>
+<path d="M39 13 55 5 71 13V29L55 37 39 29Z" stroke="#101823" stroke-width="7" stroke-linejoin="round"/>
+<path fill="#ffd68a" d="M39 13 55 5 71 13 55 21Z"/>
+<path fill="#ff9e38" d="M39 13 55 21V37L39 29Z"/>
+<path fill="#ff691e" d="M55 21 71 13V29L55 37Z"/>
+</g><g transform="translate(129 18) skewX(-9) scale(.544 .54)" fill="#b3c9df" fill-rule="evenodd">
+<path d="M5 0H28V7H8V12H23L28 17V27L23 32H0V25H20V19H5L0 14V5Z"/>
+<path transform="translate(39)" d="M0 0H28V7H18V32H10V7H0Z"/>
+<path transform="translate(78)" d="M0 32 11 0H21L32 32H23L21 26H11L9 32ZM13 19H19L16 9Z"/>
+<path transform="translate(122)" d="M0 0H24L29 5V16L24 21H22L29 32H19L13 21H8V32H0ZM8 7V14H21V7Z"/>
+<path transform="translate(164)" d="M0 32V0H10L18 15 26 0H36V32H28V12L20 26H16L8 12V32Z"/>
+<path transform="translate(211)" d="M0 32 11 0H21L32 32H23L21 26H11L9 32ZM13 19H19L16 9Z"/>
+<path transform="translate(255)" d="M0 0H23L30 7V25L23 32H0ZM8 7V25H19L22 22V10L19 7Z"/>
+<path transform="translate(297)" d="M0 0H27V7H8V12H23V19H8V25H27V32H0Z"/>
+</g><path fill="#43769d" d="M311 25H338L334 29H311Z"/><g fill="#f2f8ff" fill-rule="evenodd" transform="translate(125 48) skewX(-9) scale(1.44 1.36)">
+<path d="M0 0H8V25H25V32H0Z"/>
+<path transform="translate(29)" d="M6 0H24L30 6V26L24 32H6L0 26V6ZM10 7 8 9V23L10 25H20L22 23V9L20 7Z"/>
+<path transform="translate(64)" d="M6 0H30V7H10L8 9V23L10 25H22V19H15V13H30V32H6L0 26V6Z"/>
+<path transform="translate(100)" fill="#46c9ff" d="M0 0H8V32H0Z"/>
+<path transform="translate(114)" fill="#46c9ff" d="M6 0H29V7H10L8 9V23L10 25H29V32H6L0 26V6Z"/>
+</g></svg></h1></div>
+<div class="contextbar"><div><strong id="project-name"></strong> <div id="project-state"><span id="dirty"></span><span id="local-state"></span><span id="template-state"></span></div></div></div>
+
+<div class="workspace-shortcuts">
+<div id="quick-access" aria-label="Pinned commands"></div>
+<button id="project-home" aria-label="Project home" data-tooltip="Project home" data-tool-icon="home"></button>
+<button id="find-command" aria-label="Search commands" data-tooltip="Search commands · Ctrl+Shift+P" data-tool-icon="search"></button>
+<button id="workspace-settings" aria-label="Workspace settings" data-tooltip="Workspace settings" data-tool-icon="settings"></button>
+</div></header>
+<nav aria-label="Application commands" class="toolbar application-menu">
+<details class="command-menu" id="file-menu"><summary>File</summary><div aria-label="File commands" class="command-popover">
+<button id="projects">Project home…</button><button id="new-tab">New project tab</button><button id="close-tab">Close project tab</button><button id="new">New project</button><button id="open-project">Open project…</button><button id="open-plan">Open Logic PDF…</button><button id="open-camera">Scan project QR…</button><button class="primary" id="save-project">Save project</button><button id="save-as">Save as…</button><button id="insert-circuit">Insert subcircuit…</button><button id="preview-template">Preview SMTPL…</button><button id="open-template">Import SMTPL…</button>
+<hr/><button id="project-settings">Project settings…</button><button id="demo">Display demo</button><hr/><span class="menu-section-label">Export</span>
+<button id="save-template">StarMade template · SMTPL</button><button id="svg">Current view · SVG</button>
+<hr/><button id="blocks-csv">Placement · CSV</button><button id="links-csv">Connections · CSV</button><button id="drawing">Drawing sheets · PDF…</button><button id="build-dossier">Build dossier…</button>
+<button disabled="" id="sim-export">Export trace JSON</button></div></details>
+<details class="command-menu" id="edit-menu"><summary>Edit</summary><div aria-label="Editing commands" class="command-popover"><button data-command="undo"></button><button data-command="redo"></button><hr/><button data-command="select-all"></button><button data-command="copy-selection"></button><button data-command="paste-selection"></button><button data-command="duplicate-selection"></button><button data-command="remove"></button></div></details>
+<details class="command-menu" id="view-menu"><summary>View</summary><div aria-label="Workspace panels" class="command-popover"><button data-panel-show="library">Components / placed blocks</button><button data-panel-show="inspector">Block inspector</button><hr/><button id="problems" aria-keyshortcuts="Control+Shift+M">Problems… <kbd>Ctrl+Shift+M</kbd></button><button id="find-block">Find block… <kbd>Ctrl+F</kbd></button><button id="focus-selection">Focus selection <kbd>F</kbd></button><button id="restore-layout">Restore default layout</button><p class="muted" id="layout-status" role="status">Use the pop-out button to float a panel. Double-click its title to dock.</p></div></details>
+<div id="ribbon-tabs"></div>
+<button id="show-help">Help <kbd>?</kbd></button>
+<button id="toggle-ribbon" aria-label="Toggle command ribbon" aria-controls="ribbon" data-tooltip="Toggle command ribbon" data-tool-icon="chevron"></button>
+<input type="file" id="plan-file" accept=".pdf,application/pdf" hidden/><input type="file" id="camera-file" accept="image/*" capture="environment" hidden/><input accept=".json" class="hidden" id="project-file" type="file"/><input accept=".smtpl" class="hidden" id="template-file" type="file"/>
+</nav>
+<nav id="ribbon" hidden aria-label="Command ribbon"><div id="band-actions"></div></nav>
+<nav id="project-tabs" aria-label="Open projects" hidden></nav>
+<main>
+<aside class="library dock-panel" data-dock-panel="library" data-panel-name="Components"><div class="panel-heading" data-panel-handle=""><span>Components</span><div><button aria-label="Float Components" data-panel-float="library" type="button" data-tool-icon="pop"></button><button aria-label="Hide Components" data-panel-hide="library" title="Hide panel; reopen from View" type="button" data-tool-icon="close"></button></div></div>
+<nav aria-label="Block library" class="library-tabs"><button data-library="palette">Components</button><button class="selected" data-library="placed">Placed <span id="block-count"></span></button><button data-library="selection">Selection</button></nav>
+<section aria-label="Block construction palette" class="hidden" id="component-library">
+<div class="section-title"><h2>Block palette</h2><span id="palette-count"></span></div>
+<p class="palette-instruction">Choose a block, then click a face in 3D to place it.</p>
+<div id="palette-assets-note"><p>Load your game folder to see the original inventory icons.</p><button id="palette-load-assets">Choose game folder</button></div>
+<label>Find a component<input id="palette-search" placeholder="Name, ID or reference" type="search"/></label>
+<nav aria-label="Component categories" class="palette-categories"><button class="selected" data-category="logic">Logic</button><button data-category="outputs">Outputs</button><button data-category="all">All</button></nav>
+<div class="palette-options">
+<select id="palette-filter" aria-label="Filter components"><option value="any">All types</option><option value="stars">Favourites</option><option value="recent">Recent</option><option value="used">In project</option><option value="available">Placeable</option></select>
+<select id="palette-layout" aria-label="Palette layout"><option value="list">List</option><option value="compact">Compact</option><option value="grid">Grid</option></select></div>
+<div id="palette-criteria" aria-label="Active search filters"></div>
+<div aria-label="Placeable block types" class="component-palette" id="component-palette"></div>
+<button class="hidden" id="palette-more">Show more blocks</button><p class="muted" id="palette-info"></p>
+</section>
+<section aria-label="Placed circuit components" id="placed-library">
+<label class="search">Find a block<input id="search" placeholder="Reference, label, type or coordinate" type="search"/></label>
+<div class="inline"><button aria-label="Add block" data-icon-action="true" id="add" data-tool-icon="plus"></button><button aria-label="Delete selection" class="danger" data-icon-action="true" id="remove" data-tool-icon="trash"></button></div>
+<details id="patterns" hidden><summary id="pattern-title">Repeated circuits</summary><div id="pattern-list"></div></details>
+<section id="group-tree" aria-label="Project groups"></section>
+<div id="placed-pages" hidden><button id="placed-prev" aria-label="Previous blocks" data-tool-icon="left"></button><span id="placed-range"></span><button id="placed-next" aria-label="Next blocks" data-tool-icon="right"></button></div>
+<div id="placed-scroll"><div aria-label="Physical blocks" aria-multiselectable="true" class="block-list" id="block-list" role="listbox"></div></div>
+<p class="muted" id="list-info"></p>
+</section>
+<section aria-label="Selection actions" class="hidden" id="selection-library"><div class="selection-toolbar"><span id="selection-count">1 selected</span><button id="select-circuit" title="Include linked blocks and resolved source Display adjacency">Circuit</button><button id="select-all">All</button><button id="clear-selection">Clear</button><button id="copy-selection" title="Copy selection · Ctrl+C" data-tool-icon="copy" aria-label="Copy selection"></button><button id="paste-selection" title="Paste subcircuit · Ctrl+V" data-tool-icon="pages" aria-label="Paste subcircuit" disabled></button></div><div class="selection-toolbar" id="diagram-tools">
+<button id="group-selection" aria-keyshortcuts="Control+g" data-tooltip="Create a group · Ctrl+G">Group…</button>
+<button id="auto-layout" data-tooltip="Arrange the diagram from sources to targets">Auto layout</button>
+<button id="arrange-selection" data-tooltip="Rearrange only the selected symbols">Arrange selection</button>
+<button id="lock-symbols">Lock positions</button></div><div class="selection-toolbar" id="symbol-layout"><button id="align-row">Align row</button><button id="align-column">Align column</button><button id="space-x">Space X</button><button id="space-y">Space Y</button></div><div class="axis-buttons"><span>Move 1 cell</span><button data-nudge="x:-1">X−</button><button data-nudge="x:1">X+</button><button data-nudge="y:-1">Y−</button><button data-nudge="y:1">Y+</button><button data-nudge="z:-1">Z−</button><button data-nudge="z:1">Z+</button></div><button id="move-selection">Move, rotate, mirror…</button><button id="duplicate-selection">Duplicate selection…</button><p class="muted">Ctrl / Shift + click adds or removes a block from the selection.</p></section></aside>
+<section class="workspace">
+<nav aria-label="Workbench views" class="viewbar"><button class="selected" data-view="schematic" data-tool-icon="schematic">Schematic</button><button data-view="layer" data-tool-icon="layers">Layer plan</button><button data-view="timeline" data-tool-icon="signal">Signals</button><button data-view="native" data-tool-icon="cube">Native 3D</button><div class="spacer"></div><button aria-label="Undo" data-icon-action="true" id="undo" data-tool-icon="undo"></button><button aria-label="Redo" data-icon-action="true" id="redo" data-tool-icon="redo"></button></nav>
+<section aria-label="Simulation controls" class="simulation-toolbar">
+<div class="simulation-actions"><button aria-label="Previous step" data-icon-action="true" disabled="" id="sim-prev" data-tool-icon="prev"></button><button aria-label="Play" class="primary" data-icon-action="true" disabled="" id="sim-run" data-tool-icon="play"></button><button aria-label="Pause" data-icon-action="true" disabled="" id="sim-pause" data-tool-icon="pause"></button><button aria-label="Next step" data-icon-action="true" disabled="" id="sim-step" data-tool-icon="next"></button><button aria-label="Reset simulation" data-tooltip="Clear inputs and recalculate" id="sim-reset" data-tool-icon="reset"></button></div>
+<div class="simulation-readout"><strong id="sim-status">Reset to start</strong><p class="visually-hidden" id="sim-time">No active session</p></div>
+<input aria-label="Playback cursor" disabled="" id="sim-cursor" max="0" min="0" type="range" value="0"/>
+</section>
+<div aria-label="Construction tools" class="construction-tools" data-mode="select">
+<span id="tool-hint">Click selects · Right-click opens actions · Delete removes selection.</span>
+</div>
+<div aria-label="Held block" class="brush-bar hidden" id="brush-controls">
+<button id="held-block" title="Choose a different component"></button>
+<button id="rotate-brush" title="Rotate the placement orientation (R / Shift+R)">Rotate <kbd>R</kbd></button>
+<details id="placement-settings"><summary>Placement settings</summary><div>
+<label>Orientation <input id="brush-orientation" max="23" min="0" step="1" type="number" value="0"/></label>
+<label>Y plane <input id="work-layer" max="32767" min="-32768" step="1" type="number" value="0"/></label>
+</div></details>
+<span class="brush-shortcuts">Click: place · Right-click: actions · Middle-click: pick type<br/>Drag: orbit · Middle drag: pan · Wheel: zoom · Esc: stop</span>
+</div>
+<div class="canvas-tools"><div class="hidden" id="layer-control"><label>Y <select id="layer-select"></select></label><label class="check" title="Preview textures from the layers immediately above and below"><input type="checkbox" id="layer-adjacent">Y ±1</label></div><span id="view-scope">Initial state · Smooth SVG paths</span><span class="spacer"></span><button id="nav-back" data-icon-action="true" aria-label="Previous location" data-tooltip="Previous location · Alt+←" data-tool-icon="left"></button><button id="nav-forward" data-icon-action="true" aria-label="Next location" data-tooltip="Next location · Alt+→" data-tool-icon="right"></button><button id="bookmarks" data-icon-action="true" aria-label="Bookmarks" data-tooltip="Bookmarks" data-tool-icon="bookmark"></button><button id="wire-mode" data-icon-action="true" aria-label="Cable visibility" data-tooltip="Cable visibility" data-tool-icon="eye"></button><button id="toggle-map" data-icon-action="true" aria-label="Mini-map" data-tooltip="Mini-map · M" data-tool-icon="map"></button><button aria-label="Zoom out" data-icon-action="true" id="zoom-out" data-tool-icon="minus"></button><button aria-label="Zoom in" data-icon-action="true" id="zoom-in" data-tool-icon="plus"></button><button aria-label="Fit scene" data-icon-action="true" id="fit" data-tool-icon="fit"></button><button aria-label="Hide or show panels" data-icon-action="true" id="toggle-panels" data-tool-icon="panels"></button><div class="native-toolbar"><span class="spacer"></span><button id="native-palette-toggle" title="Open component palette (P)">Components</button><button id="native-inspector-toggle" title="Open selected block inspector (I)">Inspector</button><button aria-label="Expand 3D" aria-pressed="false" data-icon-action="true" id="native-expand" title="Expand the 3D workspace (Alt+Enter)" data-tool-icon="expand"></button><details class="command-menu" id="native-options"><summary aria-label="3D options" data-tooltip="3D options" data-tool-icon="settings"></summary><div class="command-popover"><button aria-label="Focus selection" data-icon-action="true" id="native-focus" data-tool-icon="focus"></button><label class="check"><input checked="" id="native-links" type="checkbox"/>Show connections</label><button id="native-choose">Choose game folder…</button><button id="native-retry">Reload assets</button><p class="muted" id="native-info">StarMade-3D</p></div></details><input directory="" hidden="" id="native-files" multiple="" type="file" webkitdirectory=""/></div></div>
+<section aria-label="Native 3D circuit" class="native-panel hidden" id="native-panel">
+<p id="native-message" role="status">Loading native renderer…</p><div class="native-viewport" id="native-viewport"></div>
+<div class="native-navigation">
+ <div id="native-cube" aria-label="View cube">
+  <button data-face="+z">+Z</button><button data-face="-z">−Z</button>
+  <button data-face="+x">+X</button><button data-face="-x">−X</button>
+  <button data-face="+y">+Y</button><button data-face="-y">−Y</button>
+ </div>
+ <select id="native-face" aria-label="Camera projection">
+  <option value="iso">Perspective</option><option value="+y">Top +Y</option><option value="-y">Bottom −Y</option>
+  <option value="+z">Front +Z</option><option value="-z">Back −Z</option><option value="+x">Right +X</option><option value="-x">Left −X</option>
+ </select>
+ <details id="native-section"><summary>Section</summary>
+  <select id="section-mode" aria-label="Visible blocks"><option value="all">All blocks</option><option value="slice">Slice =</option><option value="below">Below ≤</option><option value="above">Above ≥</option></select>
+  <div><select id="section-axis" aria-label="Section axis"><option value="x">X</option><option selected value="y">Y</option><option value="z">Z</option></select>
+  <input id="section-level" aria-label="Cut position" type="number" min="-32768" max="32767" value="0"></div>
+  <label title="Show only blocks from the Logic palette within the section"><input id="section-logic" type="checkbox"> Logic only</label>
+  <label title="Outline hidden blocks"><input id="section-ghost" type="checkbox"> Ghost</label>
+  <label><input id="section-rails" type="checkbox"> Rail arrows</label>
+ </details>
+</div>
+</section>
+<div id="selection-window" hidden></div>
+<section id="overview" aria-label="Schematic mini-map" hidden>
+<div class="map-title">Overview<button id="map-expand" aria-label="Resize mini-map" data-tool-icon="expand"></button><button id="map-close" aria-label="Close mini-map" data-tool-icon="close"></button></div>
+<div id="map-surface" tabindex="0" aria-label="Drag to navigate, wheel to zoom, click a block to focus it"></div>
+</section>
+<section id="signal-lab" hidden aria-label="Signal instruments">
+<div>
+<input type="search" id="signal-search" placeholder="Ref or #ID" aria-label="Filter signals">
+<select id="signal-filter" title="Ctrl+click labels to select lanes. Drag a label to reorder." aria-label="Visible lanes"><option value="all">All signals</option><option value="probes">Probes</option><option value="selection">Selection</option><option value="changed">Transitions</option></select>
+<button id="signals-prev" hidden aria-label="Previous signal lanes" data-tool-icon="left"></button>
+<span id="signal-count" data-tooltip="Visible lanes · 24 per page · drag a label to reorder"></span>
+<button id="signals-next" hidden aria-label="Next signal lanes" data-tool-icon="right"></button>
+<button id="probe-pin" aria-label="Toggle probe" data-tooltip="Pin or unpin the selected block" data-tool-icon="star"></button>
+<button id="lane-up" aria-label="Move lane up" data-tooltip="Move lane up" data-tool-icon="up"></button>
+<button id="lane-down" aria-label="Move lane down" data-tooltip="Move lane down" data-tool-icon="down"></button>
+<button id="edge-prev" aria-label="Previous transition" data-tooltip="Previous transition on the selected block" data-tool-icon="prev"></button>
+<button id="edge-next" aria-label="Next transition" data-tooltip="Next transition on the selected block" data-tool-icon="next"></button>
+<button id="signal-follow" aria-pressed="true" data-tooltip="Scroll to the active lane and cursor during playback">Follow</button>
+<button id="signal-cause" data-tooltip="Jump to the event that caused the current step">Cause</button>
+<button id="scenarios" data-tooltip="Test scenarios and truth tables">Tests</button><span id="signal-phase"></span>
+</div>
+<div>
+<button id="measure-a" data-tooltip="Set A at this step">A</button>
+<button id="measure-b" data-tooltip="Set B at this step">B</button>
+<button id="measure-clear" aria-label="Clear markers" data-tooltip="Clear A and B" data-tool-icon="close"></button>
+<output id="signal-measure" data-tooltip="Automatic period and duty cycle · set A and B to measure an interval"></output>
+<button id="signal-freeze" data-tooltip="Compare with this trace until cleared · differences by event position, block, time and state">Compare</button>
+<output id="signal-comparison"></output>
+<button id="trace-review" data-tooltip="Follow causes and effects or compare an exported trace">Trace…</button>
+</div>
+</section>
+<div id="link-sheets" hidden>
+ <button id="link-detail" aria-pressed="false" title="Separate cables, move symbols and edit ports">Detailed schematic</button>
+ <button id="link-map" aria-pressed="false" title="Toggle the continuous network. Fit shows block locations. Focus a block for detail.">Network</button>
+ <select id="link-direction" aria-label="Links shown"><option value="all">All links</option><option value="out">Selection · outputs</option><option value="in">Selection · inputs</option></select>
+ <select id="network-peer" hidden aria-label="Follow connection"></select>
+ <span id="sheet-controls"><button id="links-prev" aria-label="Previous connection sheet" data-tool-icon="left"></button>
+ <input id="links-page" type="number" min="1" aria-label="Connection sheet"/>
+ <span id="links-total"></span><button id="links-next" aria-label="Next connection sheet" data-tool-icon="right"></button></span>
+</div>
+<section class="task-strip" id="route-task" hidden>
+ <span role="status" id="route-label"></span><progress id="route-meter" aria-labelledby="route-label"></progress>
+ <button id="route-previous" data-tool-icon="eye" aria-label="Previous schematic" data-tooltip="Previous schematic"></button>
+ <button id="cancel-route" data-tool-icon="close" aria-label="Cancel routing" data-tooltip="Cancel routing"></button>
+ <button id="retry-route" data-tool-icon="reset" aria-label="Retry routing" data-tooltip="Retry routing"></button>
+</section>
+<div aria-label="Connection diagram" class="diagram" id="diagram" tabindex="0"></div>
+<details class="signal-details hidden" id="signal-details"><summary>Event details <span id="activity-count"></span></summary>
+<div class="simulation-warning" id="sim-warning">Ideal event model. Runtime changes never alter saved initial states.</div>
+<section class="simulation-log"><div class="section-title"><h2>Simulation trace</h2></div><p class="muted" id="sim-trace-info"></p><div id="sim-diagnostics"></div><ol id="sim-trace"></ol></section>
+<section class="diagnostics"><h2>Structural diagnostics</h2><div id="diagnostics"></div></section>
+</details>
+</section>
+<aside class="inspector dock-panel" data-dock-panel="inspector" data-panel-name="Inspector"><div class="panel-heading" data-panel-handle=""><span>Inspector</span><div><button aria-label="Float Inspector" data-panel-float="inspector" type="button" data-tool-icon="pop"></button><button aria-label="Hide Inspector" data-panel-hide="inspector" title="Hide panel; reopen from View" type="button" data-tool-icon="close"></button></div></div>
+<div class="reference-heading"><input aria-label="Reference" autocomplete="off" data-tooltip="Rename reference · F2" id="inspector-reference" maxlength="512" spellcheck="false"/></div><div class="visual-identity" id="visual-identity"></div>
+<details id="field-review" hidden>
+<summary id="field-summary">Fields</summary>
+<small>Opened or saved → current</small>
+<input type="search" id="field-query" placeholder="Find field or value…" aria-label="Find field or value">
+<div id="field-list"></div><small id="field-empty" hidden>No matching fields</small>
+</details>
+<div id="display-relations" hidden></div>
+<nav aria-label="Inspector sections" class="inspector-tabs"><button data-inspector="batch" id="batch-tab" hidden>Batch</button><button class="selected" data-inspector="initial" hidden="" id="position-tab">Position</button><button class="selected" data-inspector="runtime">Signal</button><button data-inspector="links">Connections</button><button data-inspector="terminal" hidden="" id="terminal-tab">Terminal</button></nav>
+<form id="batch-panel" data-panel="batch" class="hidden">
+<h2 id="batch-summary"></h2>
+<select id="batch-type" aria-label="Apply to block type"></select>
+<div id="batch-physical">
+<div class="triple"><label>ΔX<input type="number" step="1" required id="batch-x"></label><label>ΔY<input type="number" step="1" required id="batch-y"></label><label>ΔZ<input type="number" step="1" required id="batch-z"></label></div>
+<label>Orientation<select id="batch-orientation"></select></label>
+</div>
+<label id="batch-lock-field">Symbol positions<select id="batch-lock"></select></label>
+<label id="batch-activation">Initial activation <small id="batch-count"></small><select id="batch-active"></select></label>
+<div class="inline"><label>Reference prefix<input id="batch-prefix" maxlength="480" placeholder="Keep names" autocomplete="off"></label>
+<label>Start<input id="batch-start" type="number" min="0" max="99999999" step="1"></label></div>
+<output id="batch-preview"></output><button type="submit" class="primary" id="batch-apply" disabled>Apply</button>
+</form>
+<p class="muted" id="no-selection">Select a block to see its properties.</p>
+<form class="hidden" data-panel="initial" id="properties"><h2>Position</h2><fieldset id="physical-position"><legend>Position</legend><div class="triple"><label>X<input name="x" required="" step="1" type="number"/></label><label><span id="position-y-caption">Y</span><input name="y" required="" step="1" type="number"/></label><label>Z<input name="z" required="" step="1" type="number"/></label></div></fieldset><label>Orientation<input max="31" min="0" name="orientation" required="" step="1" type="number"/></label><button class="primary" type="submit">Apply position</button></form>
+<section class="hidden" data-panel="terminal" id="terminal-panel"><div class="section-title"><h2>Display terminal</h2><button id="display-expand" data-tooltip="Open the full editor and test a command" data-tool-icon="pop">Expand</button></div><details class="property-details" id="text-properties"><summary>Display text</summary><label class="check"><input form="properties" name="hasText" type="checkbox"/>Store Display text</label>
+<label>Display text<textarea form="properties" maxlength="65535" name="initial" rows="6" spellcheck="false"></textarea></label>
+</details><button class="primary" form="properties" type="submit">Apply text</button></section>
+<section class="runtime-panel hidden" data-panel="runtime"><h2>Signal controls</h2><p class="identity" id="runtime-identity"></p><p>Current activation: <strong id="runtime-active">—</strong><button aria-label="Toggle current activation" aria-pressed="false" id="sim-toggle" type="button">Toggle</button></p>
+<label class="check" id="sim-breakpoint-label"><input disabled="" id="sim-breakpoint" type="checkbox"/>Break before this block</label>
+<select id="break-condition" title="Result ON and OFF include repeated writes" aria-label="Break condition" hidden><option value="any">Every event</option><option value="on">Result ON</option><option value="off">Result OFF</option><option value="rise">Rising edge</option><option value="fall">Falling edge</option><option value="change">Any transition</option></select>
+<p class="muted" id="sim-behavior"></p>
+<div hidden="" id="display-runtime"><label>Current Display text<textarea id="runtime-text" readonly="" rows="3" spellcheck="false"></textarea></label><p class="muted" id="runtime-text-presence"></p><details><summary>Display variables</summary><pre id="runtime-variables">{}</pre></details><details><summary>Display text</summary><label>Display text<textarea id="sim-text-input" maxlength="65535" rows="3" spellcheck="false"></textarea></label><button disabled="" id="sim-text-send">Apply text</button></details></div></section>
+<section class="connections hidden" data-panel="links"><h2>Connections</h2><input id="target-query" type="search" aria-label="Find connection target" placeholder="Find target…"><label>Target<select id="target"></select></label>
+<div id="target-pages" hidden><button id="target-prev" aria-label="Previous targets" data-tool-icon="left"></button><span id="target-range"></span><button id="target-next" aria-label="Next targets" data-tool-icon="right"></button></div><button id="connect">Connect controller → target</button><div id="edge-list"></div></section>
+</aside>
+</main>
+<section class="task-strip" id="import-task" hidden>
+ <span role="status" id="import-label"></span><progress id="import-meter" aria-labelledby="import-label"></progress>
+ <button id="cancel-import" data-tool-icon="close" aria-label="Cancel import" data-tooltip="Cancel import"></button>
+</section>
+<footer><span aria-live="polite" id="message" role="status">Ready. Select a block to begin.</span><button id="problem-status" data-tool-icon="warning" aria-label="Problems" data-tooltip="Check circuit · Ctrl+Shift+M"></button><span id="workspace-status"></span></footer>
+<dialog id="route-review" aria-labelledby="previous-title">
+<div class="section-title"><h2 id="previous-title">Previous schematic</h2><button id="close-route-review" data-tool-icon="close" aria-label="Close"></button></div>
+<div inert id="previous-sheet"></div>
+</dialog>
+<dialog id="drawing-dialog" aria-labelledby="drawing-heading">
+ <div class="section-title"><h2 id="drawing-heading">Drawing sheets</h2><button id="drawing-close">Close</button></div>
+ <div class="drawing-grid">
+  <fieldset id="drawing-controls">
+   <label>Project<input id="drawing-title" maxlength="80"/></label>
+   <div><label>Drawing no.<input id="drawing-number" maxlength="36"/></label>
+   <label>Status<select id="drawing-status"><option>Draft</option><option>Review</option><option>Released</option><option>Withdrawn</option></select></label></div>
+   <div><label>Owner<input id="drawing-owner" maxlength="60"/></label><label>Drawn by<input id="drawing-author" maxlength="60"/></label></div>
+   <div><label>Checked by<input id="drawing-checked" maxlength="40"/></label><label>Approved by<input id="drawing-approved" maxlength="40"/></label></div>
+   <div><label>Revision<input id="drawing-revision" maxlength="12"/></label><label>Date<input type="date" id="drawing-date"/></label></div>
+   <div><label>Paper<select id="drawing-paper"><option>A4</option><option>A3</option><option>A2</option><option>A1</option></select></label>
+   <label>Orientation<select id="drawing-orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label></div>
+   <div><label><input id="drawing-bom" type="checkbox" checked/> Bill of materials</label>
+    <label><input id="drawing-links" type="checkbox"/> Connection list</label></div>
+   <div><label><input id="drawing-mono" type="checkbox"/> Monochrome</label>
+    <label><input id="drawing-screen" type="checkbox"/> Dark schematic</label></div>
+   <details><summary>Construction sheets &amp; layout</summary>
+    <label hidden><input id="drawing-overview" type="checkbox" checked/> Network overview</label>
+    <label><input id="drawing-layers" type="checkbox" checked/> Layer plans with rail directions</label>
+    <label><input id="drawing-iso" type="checkbox"/> Isometric view</label>
+    <label><input id="drawing-legend" type="checkbox"/> Symbol key</label>
+    <label><input id="drawing-free" type="checkbox"/> Custom orientation for A3–A1</label>
+   </details>
+   <details id="drawing-layout"><summary>Frame &amp; title block</summary>
+    <div class="paper-pair"><label>Frame marks<select id="drawing-frame"><option value="standard">Zones and centres</option><option value="centres">Centres only</option><option value="plain">Plain frame</option></select></label>
+    <label>Line weight<select id="drawing-weight"><option value="7">0.70 mm</option><option value="5">0.50 mm</option><option value="10">1.00 mm</option></select></label></div>
+    <div class="paper-pair"><label>Brand text<input id="drawing-brand" maxlength="32" placeholder="LOGIC"/></label>
+    <label>Owner column<select id="drawing-column"><option value="auto">Auto</option><option value="30">30 mm</option><option value="38">38 mm</option><option value="46">46 mm</option></select></label></div>
+    <div class="paper-pair"><label>Custom field<input id="drawing-caption" maxlength="20"/></label>
+    <label>Field value<input id="drawing-caption-value" maxlength="40"/></label></div>
+    <button id="drawing-reset-layout">Reset frame and title block</button>
+    <label>Local templates<select id="drawing-template"></select></label>
+    <label>Template name<input id="drawing-template-name" maxlength="48"/></label>
+    <div class="paper-pair"><button id="drawing-store">Save template</button><button id="drawing-forget" disabled>Remove template</button></div>
+    <small id="drawing-template-status" role="status"></small>
+   </details>
+   <details id="drawing-annex"><summary>Revisions &amp; test reports</summary>
+    <label>Change description<input id="drawing-change" maxlength="240" placeholder="What changed?"/></label>
+    <button id="drawing-issue" title="Add the current revision, date, number, author and change to the project">Record revision in project</button>
+    <label><input id="drawing-history" type="checkbox"/> Revision history</label>
+    <label><input id="drawing-report" type="checkbox"/> Simulation report</label>
+    <label><input id="drawing-results" type="checkbox"/> Scenario results</label>
+    <small id="drawing-availability"></small><button id="drawing-refresh-report" hidden>Refresh signal status</button>
+   </details>
+   <small id="drawing-privacy"></small><button id="drawing-defaults" title="Keep owner, author, paper, orientation and sheet options on this device">Save defaults</button>
+   <button class="primary" id="drawing-vector">Download vector PDF</button>
+   <button id="drawing-save">Download PDF · 300 dpi</button>
+   <div><button id="drawing-print">Print vector sheets…</button><button id="drawing-svg" title="Download current sheet as SVG">Sheet SVG</button></div>
+  </fieldset>
+  <div class="drawing-stage">
+   <div id="drawing-preview"></div>
+   <div class="drawing-pages"><button id="drawing-prev" aria-label="Previous sheet" data-tool-icon="left"></button><input id="drawing-jump" type="number" min="1" aria-label="Go to sheet" hidden/><span id="drawing-info" role="status"></span><button id="drawing-next" aria-label="Next sheet" data-tool-icon="right"></button></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="problem-dialog" aria-labelledby="problem-title">
+ <div class="section-title"><h2 id="problem-title">Problems</h2><button id="problem-close">Close</button></div>
+ <div class="problem-bar">
+ <input type="search" aria-label="Search findings" id="problem-query" placeholder="Reference, message or code"/>
+ <select id="problem-severity" aria-label="Severity"><option value="">All levels</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="info">Information</option></select>
+ <select id="problem-source" aria-label="Source"><option value="">All checks</option><option>Structure</option><option>Simulation</option><option>Display</option><option>Drawing</option><option>Export</option></select>
+ </div>
+ <p class="muted" id="problem-scope"></p>
+ <ul id="problem-list"></ul>
+ <div class="problem-bar"><span id="problem-count" role="status"></span><button aria-label="Previous page" id="problem-prev" data-tool-icon="left"></button><button aria-label="Next page" id="problem-next" data-tool-icon="right"></button><button id="problem-save">Export JSON</button></div>
+</dialog>
+<dialog id="duplicate-dialog" aria-labelledby="copy-title"><form id="duplicate-form"><div class="section-title"><h2 id="copy-title">Duplicate subcircuit</h2><button id="close-duplicate" type="button">Cancel</button></div><p class="muted" id="copy-summary"></p><div class="array-size"><label>Extra copies per row<input name="copies" min="1" max="99999" type="number" value="1" required></label>
+<label>Rows including original<input name="rows" min="1" max="100000" type="number" value="1" required></label><label class="check"><input id="copy-outline" type="checkbox">Outline only</label></div>
+<div class="array-size" id="transform-options">
+<label>Transform<select id="transform-kind"><option value="">Translate</option>
+<option value="+y">Rotate Y +90°</option><option value="-y">Rotate Y −90°</option>
+<option value="mx">Mirror X</option><option value="mz">Mirror Z</option>
+<optgroup label="Native 3D"><option value="+x">Rotate X +90°</option><option value="-x">Rotate X −90°</option>
+<option value="+z">Rotate Z +90°</option><option value="-z">Rotate Z −90°</option><option value="my">Mirror Y</option></optgroup>
+</select></label>
+<label>Pivot<select id="transform-pivot"></select></label></div>
+<fieldset id="duplicate-position"><legend>Step between copies · cells</legend>
+<div class="triple"><label>X<input name="dx" min="-32768" max="32767" type="number" required></label><label>Y<input name="dy" min="-32768" max="32767" type="number" required></label><label>Z<input name="dz" min="-32768" max="32767" type="number" required></label></div>
+<div class="triple" id="row-step"><label>Row X<input name="rx" min="-32768" max="32767" type="number" required></label><label>Row Y<input name="ry" min="-32768" max="32767" type="number" required></label><label>Row Z<input name="rz" min="-32768" max="32767" type="number" required></label></div></fieldset>
+<svg id="copy-plan" role="img" aria-label="Top view X/Z · original in grey, copies in blue"></svg>
+<output id="copy-preview" aria-live="polite"></output>
+<button id="copy-apply" class="primary" type="submit">Create copies</button></form></dialog>
+<dialog id="project-dialog" aria-labelledby="project-title"><form id="project-form"><div class="section-title"><h2 id="project-title">Project settings</h2><button id="close-project" type="button">Cancel</button></div><label>Project name<input maxlength="512" name="projectName" required=""/></label><label>Author<input name="author" maxlength="128"></label><label>Version<input name="version" maxlength="64"></label><label>Description<textarea name="description" rows="4" maxlength="2048"></textarea></label><button class="primary" type="submit">Apply settings</button></form></dialog>
+<dialog id="add-dialog" aria-labelledby="add-title"><div class="section-title"><h2 id="add-title">Add a block</h2><button aria-label="Close block palette" id="close-add">Close</button></div><p class="muted">Choose a component to add to your circuit.</p><div id="add-palette"></div><form id="add-custom"><label>Other native block type<input id="custom-type" max="8191" min="0" required="" type="number" value="479"/></label><button type="submit">Add by type</button></form></dialog>
+<dialog aria-labelledby="help-title" id="help-dialog">
+ <div class="section-title"><h2 id="help-title">Workbench help</h2>
+ <select id="help-language" aria-label="Language / Langue"><option value="auto">Auto</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option><option value="ja">日本語</option></select>
+ <button id="close-help">Close</button></div>
+ <div id="help-context"></div><div id="help-command"></div>
+ <div id="help-sections"><button id="help-topics"></button><button id="help-lessons"></button><button id="help-legend"></button><button id="help-symbols"></button><button id="help-keys"></button><button id="help-fixes"></button></div>
+ <div class="manual-grid">
+  <div class="manual-index"><input id="help-search" type="search" autocomplete="off"/><small id="help-count" role="status"></small><div id="help-results"></div></div>
+  <article id="help-reader" tabindex="0" aria-live="polite"></article>
+ </div>
+ <p hidden id="view-note"></p>
+ <details><summary id="help-install">Installation status</summary><p class="muted" id="sdk-status">Checking Decoder…</p><p id="help-limits"></p></details>
+</dialog>
+<section id="coach" hidden aria-labelledby="coach-title">
+ <div><strong id="coach-title"></strong><span id="coach-position"></span><button id="coach-close" aria-label="End tutorial" data-tool-icon="close"></button></div>
+ <p id="coach-step" aria-live="polite"></p>
+ <p id="coach-feedback" role="status"></p>
+ <div><button id="coach-index"></button><span id="coach-count"></span><button id="coach-back" aria-label="Previous instruction" data-tool-icon="left"></button><button id="coach-next" class="primary"></button></div>
+</section>
+<div class="workbench-tooltip hidden" id="workbench-tooltip" role="tooltip"></div>
+<input id="circuit-file" hidden type="file" accept=".json">
+<dialog id="annotation-dialog" aria-labelledby="annotation-title">
+<h2 id="annotation-title">Annotation <code id="annotation-owner"></code></h2>
+<textarea id="annotation-text" aria-labelledby="annotation-title" maxlength="512" rows="5"></textarea>
+<div class="inline"><button id="annotation-remove" class="danger">Delete note</button><button id="annotation-close">Cancel</button><button class="primary" id="annotation-apply">Apply</button></div>
+</dialog>
+<dialog id="group-dialog" aria-labelledby="group-title">
+<h2 id="group-title">Create group</h2>
+<div class="inline"><label>Name<input id="group-name" maxlength="80"></label><label>Frame<input type="color" id="group-colour"></label></div>
+<label hidden>Parent group<select id="group-parent"></select></label>
+<label>Annotation<textarea id="group-note" maxlength="512" rows="3"></textarea></label>
+<label class="check"><input type="checkbox" id="group-collapsed"> Show only interface blocks</label>
+<p id="group-summary" class="muted"></p><p id="group-error" role="alert"></p>
+<div class="inline"><button id="group-replace">Use current selection</button><button id="group-export">Export subcircuit</button></div>
+<div class="inline"><button id="group-remove" class="danger">Ungroup</button><button id="group-close">Cancel</button><button class="primary" id="group-apply">Apply</button></div>
+</dialog>
+<dialog id="splice-dialog" aria-labelledby="splice-title">
+<h2 id="splice-title">Insert component</h2>
+<label>Component<select id="splice-type"></select></label>
+<div class="splice-change"><small>Current link</small><span id="splice-before"></span></div>
+<div class="splice-change"><small>New links</small><strong id="splice-after"></strong></div>
+<div id="splice-preview"></div>
+<p class="muted" id="splice-note" role="status"></p>
+<footer><button id="splice-cancel">Cancel</button><button class="primary" id="splice-apply">Insert</button></footer>
+</dialog>
+<dialog id="wire-colour-dialog" aria-label="Cable colour"><h2>Cable colour</h2>
+<p id="wire-pair"></p><input type="color" aria-label="Wire stroke" id="wire-colour">
+<div><button id="wire-colour-reset">Automatic</button><button id="wire-colour-cancel">Cancel</button><button id="wire-colour-apply" class="primary">Apply</button></div></dialog>
+<div aria-label="Block actions" class="native-context-menu hidden" id="native-context-menu" role="menu"></div>
+<dialog id="finder" aria-labelledby="finder-title">
+<div class="section-title"><h2 id="finder-title">Commands</h2><button id="finder-close" aria-label="Close search" data-tool-icon="close"></button></div>
+<input type="search" id="finder-search" aria-labelledby="finder-title" autocomplete="off" placeholder="Search…"/>
+<div id="finder-results"></div></dialog>
+<dialog id="appearance" aria-labelledby="appearance-title">
+<div class="section-title"><h2 id="appearance-title">Workspace settings</h2><button id="settings-close" aria-label="Close settings" data-tool-icon="close"></button></div>
+<label>Language<select id="ui-language"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
+<label>Workspace profile<select id="profile"><option value="">Choose a layout…</option><option value="design">Design</option><option value="simulation">Simulation</option><option value="construction">Construction</option><option value="debug">Debug</option></select></label>
+<label>Density<select id="density"><option value="compact">Compact</option><option value="normal">Normal</option><option value="comfortable">Comfortable</option></select></label>
+<label>Interface text<select id="type-size"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option></select></label>
+<label>Schematic grid<select id="snap-step" title="Drag step in diagram units. Hold Alt to bypass the grid and guides."><option value="0">Off · guides only</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="25">25</option><option value="50">50</option></select></label>
+<label>Command icons<select id="icon-size"><option>16</option><option>18</option><option>20</option><option>22</option></select></label>
+<label>Signal &amp; selection colours<select id="vision">
+<option value="standard">StarMade · default</option><option value="protanopia">Protanopia · yellow / blue</option>
+<option value="deuteranopia">Deuteranopia · cyan / peach</option><option value="tritanopia">Tritanopia · teal / pink</option>
+<option value="contrast">High contrast</option></select></label>
+<div id="vision-key" hidden><span>ON</span><span>OFF</span><span>Selected</span><span>Output</span></div>
+<p class="muted" id="vision-note">Screen only. Original cable colours stay in your project and exports.</p>
+<button id="edit-shortcuts">Keyboard shortcuts…</button>
+</dialog>
+<dialog id="shortcut-dialog" aria-labelledby="shortcut-title">
+<div class="section-title"><h2 id="shortcut-title">Keyboard shortcuts</h2><button id="shortcut-close" data-tool-icon="close" aria-label="Close shortcuts"></button></div>
+<label>Command<select id="shortcut-command"></select></label>
+<div class="inline"><button class="primary" id="shortcut-record" aria-pressed="false"></button><button id="shortcut-reset">Restore key</button></div>
+<p id="shortcut-status" role="status"></p>
+<p class="muted">Select a command, then click its shortcut to change it. Letters follow your keyboard layout. Ctrl also accepts Command on Mac. Ctrl+K and Ctrl+Y remain alternate keys for Find and Redo.</p>
+<button id="shortcut-all">Restore all defaults</button>
+</dialog>
+<dialog id="bookmark-dialog" aria-label="Bookmarks">
+<div class="section-title"><h2>Session bookmarks</h2><button id="bookmark-close" aria-label="Close bookmarks" data-tool-icon="close"></button></div>
+<div class="inline"><input id="bookmark-name" aria-label="Bookmark name" maxlength="64" placeholder="Name this location"/><button id="bookmark-save">Add</button></div>
+<div id="bookmark-list"></div></dialog>
+<dialog id="projects-dialog" aria-label="Project home">
+<div class="section-title"><h2>Project home</h2><button id="projects-close" aria-label="Close project home" data-tool-icon="close"></button></div>
+<div class="current-record"><div id="home-current"></div><button id="home-settings" data-tool-icon="settings" aria-label="Edit project details" title="Edit project details"></button></div>
+<div class="home-grid">
+<div class="home-start"><h3>Start</h3>
+<button id="home-blank" class="primary" data-tool-icon="plus">Blank tab</button><button id="home-open">Open project…</button><button id="home-preview">Preview SMTPL…</button>
+<h3>Examples</h3><button id="home-clock">Rail Clock</button><button id="home-demo">Display demo</button>
+<p class="muted">Examples open in new tabs.</p></div>
+<div class="home-library">
+<div class="inline"><input id="project-query" type="search" placeholder="Find a project or snapshot…" aria-label="Search local projects" autofocus>
+<select id="project-kind" aria-label="Local copies"><option value="">All copies</option><option value="favourite">Favourites</option><option value="library">Library</option><option value="recent">Recent</option><option value="draft">Recovery</option><option value="part">Subcircuits</option><option value="snapshot">Snapshots</option></select><select id="project-category" aria-label="Project category"></select></div>
+<div id="project-records"></div><p id="project-empty" class="muted">No matching copies. Create a snapshot of the current circuit below.</p>
+<p role="status" id="revision-summary"></p><button id="compare-drawings" hidden data-tool-icon="schematic">Compare schematics</button><div id="revision-details"></div>
+<div class="inline"><input id="snapshot-title" maxlength="120" placeholder="Snapshot or subcircuit name" aria-label="Snapshot name"><button id="make-snapshot">Create snapshot</button><button id="save-part" title="Save selected blocks and internal links in this browser">Save selection</button></div>
+<p class="muted">Copies stay in this browser. Save a file for a permanent copy.</p>
+</div></div></dialog>
+<dialog id="comparison" aria-labelledby="comparison-title">
+<div class="section-title"><h2 id="comparison-title">Compare schematics</h2>
+<button id="comparison-out" aria-label="Zoom out" data-tool-icon="minus"></button>
+<button id="comparison-in" aria-label="Zoom in" data-tool-icon="plus"></button>
+<button id="comparison-close" aria-label="Close" data-tool-icon="close"></button></div>
+<div class="comparison-key"><span data-change="removed">− Removed</span><span data-change="changed">Δ Changed</span><span data-change="added">+ Added</span></div>
+<div class="comparison-pair">
+<section><h3 id="comparison-from"></h3><div id="comparison-before" tabindex="0" aria-labelledby="comparison-from"></div></section>
+<section><h3 id="comparison-to"></h3><div id="comparison-after" tabindex="0" aria-labelledby="comparison-to"></div></section>
+</div></dialog>
+<dialog id="category-dialog" aria-label="Project category"><form id="category-form"><label>Category<input id="category-name" maxlength="60" list="category-options" autofocus placeholder="Uncategorised"></label><datalist id="category-options"></datalist><p class="muted">Classifying a recent file or recovery creates a separate local copy.</p><div class="inline"><button type="button" id="category-cancel">Cancel</button><button type="submit" class="primary">Apply</button></div></form></dialog>
+<dialog id="save-as-dialog" aria-label="Save as"><h2>Save as</h2><input id="save-as-name" maxlength="120" aria-label="File name"><button id="save-copy">Save</button><button id="save-variant" title="Save a local copy and open it in a new tab">Create variant</button><button id="save-as-close">Cancel</button><div id="variant-error" role="alert"></div></dialog>
+<input id="preview-file" hidden type="file" accept=".smtpl">
+<dialog id="preview-dialog" aria-label="Template preview"><h2 id="preview-name"></h2><div id="preview-image" inert></div>
+<div id="placement-map" hidden tabindex="0" role="group" aria-label="X/Z placement. Drag or use arrow keys to move the incoming blocks."><svg xmlns="http://www.w3.org/2000/svg"></svg>
+<p>Drag or use arrow keys · X right / Z down · <span>Incoming</span> · <strong>Collision</strong> · All heights</p></div><div class="insert-controls"><button id="placement-toggle">Place on grid</button><label>X <input id="insert-x" type="number" step="1" min="-32768" max="32767"></label><label>Y <input id="insert-y" type="number" step="1" min="-32768" max="32767"></label><label>Z <input id="insert-z" type="number" step="1" min="-32768" max="32767"></label><button id="preview-insert">Insert into project</button></div><p id="insert-note" role="status"></p><button id="preview-open">Open template</button><button id="preview-close">Cancel</button></dialog>
+<dialog id="component-dialog" aria-labelledby="component-heading"><h2 id="component-heading"></h2><p id="component-details"></p>
+<h3>3D shortcuts</h3><div id="component-slots"><button id="slot-1"></button><button id="slot-2"></button><button id="slot-3"></button><button id="slot-4"></button><button id="slot-5"></button><button id="slot-6"></button><button id="slot-7"></button><button id="slot-8"></button><button id="slot-9"></button></div>
+<p class="muted">Choose a number to assign or clear it. In 3D, Shift + number assigns the held block.</p>
+<button id="component-close">Close</button></dialog><dialog id="display-dialog" aria-labelledby="display-title">
+<div class="section-title"><h2 id="display-title">Display</h2><button id="display-cancel" aria-label="Close Display editor" data-tool-icon="close"></button></div>
+<div class="display-grid"><div>
+<div class="inline"><select id="display-snippet" aria-label="Command snippets"></select><button id="display-insert">Insert</button></div>
+<textarea id="display-source" rows="12" maxlength="65535" aria-label="Display source" spellcheck="false"></textarea>
+<div class="section-title"><label class="check"><input type="checkbox" id="display-store">Store Display text</label><span id="display-position"></span></div>
+<details id="display-search"><summary>Find and replace · Ctrl+F</summary>
+<div class="inline"><input id="display-query" type="search" aria-label="Find literal text" placeholder="Find"><button id="display-previous" aria-label="Previous match" data-tool-icon="up"></button><button id="display-next" aria-label="Next match" data-tool-icon="down"></button></div>
+<div class="inline"><input id="display-replacement" aria-label="Replacement" placeholder="Replace with"><button id="display-replace">Replace</button><button id="display-all">All</button></div>
+</details><output id="display-matches"></output></div>
+<div class="display-preview"><h3>Test a single write</h3>
+<label>Trigger → target<select id="display-target"></select></label>
+<label class="check"><input id="display-live" type="checkbox">Use playback values</label>
+<label>Target text · x<textarea id="display-before" rows="2" maxlength="65535"></textarea></label>
+<label>Test variables<textarea id="display-variables" rows="2" placeholder="name=value" maxlength="65535" spellcheck="false"></textarea></label>
+<div class="section-title"><h3>Result</h3><button type="button" data-tool-icon="cube" id="display-render">Preview 3D</button></div>
+<pre id="display-result"></pre><output id="display-feedback"></output>
+<output aria-live="polite" id="display-note"></output><img hidden id="display-image" alt="Result on the native StarMade Display panel">
+<details><summary>Variables after write</summary><pre id="display-state"></pre></details>
+</div></div><div class="section-title"><span class="muted">Test values stay here. Apply saves only the source.</span><button class="primary" id="display-apply">Apply · Ctrl+Enter</button></div>
+</dialog>
+<dialog id="trace-dialog" aria-label="Trace review">
+<div class="section-title"><h2>Trace review</h2><button id="trace-close" aria-label="Close trace review" data-tool-icon="close"></button></div>
+<div class="trace-columns"><div>
+<h3>Causes → current step</h3><div id="trace-path" class="trace-list"></div>
+<div id="trace-children"><h3>Direct effects</h3><div id="trace-effects" class="trace-list"></div></div></div>
+<div><div class="inline"><button id="trace-load">Load trace…</button><button id="trace-clear">Clear</button></div>
+<input type="file" id="trace-file" hidden accept=".json">
+<p role="status" id="trace-status"></p><div id="trace-deltas" class="trace-list"></div>
+<div id="delta-page"><button id="delta-less" aria-label="Previous differences" data-tool-icon="left"></button> <span id="delta-range"></span> <button id="delta-more" aria-label="Next differences" data-tool-icon="right"></button></div>
+<p class="muted">Use related project revisions. Blocks are matched by ID. Select a row to jump to the recorded step.</p>
+</div></div></dialog>
+<dialog id="scenario-dialog" aria-label="Test scenarios">
+<div class="section-title"><h2>Test scenarios</h2><button id="scenario-close">Close</button></div>
+<div class="scenario-tools">
+<input id="scenario-name" aria-label="Scenario name" maxlength="512">
+<button id="scenario-new">New</button><button id="scenario-load">Open…</button>
+<input id="scenario-file" hidden type="file" accept=".json">
+<button id="scenario-save">Save…</button><button id="scenario-batch">Run files…</button>
+<input id="scenario-files" hidden type="file" accept=".json" multiple>
+</div>
+<div class="scenario-tools">
+<label>Action<select id="scenario-mode"><option value="input">Set input</option><option value="check">Assert</option></select></label>
+<label>Tick<input id="scenario-tick" type="number" min="0" value="0"></label>
+<label>Block<select id="scenario-block"></select></label>
+<label>State<select id="scenario-value"><option value="on">ON</option><option value="off">OFF</option><option value="text">Text</option></select></label>
+<input id="scenario-text" aria-label="Text value" hidden>
+<button id="scenario-add">Add</button>
+</div>
+<p class="muted">Use server ticks. Add a check before saving. Recording captures manual inputs at the playback cursor.</p><div id="scenario-list"></div>
+<div class="scenario-tools">
+<label>End tick<input id="scenario-end" type="number" min="0" value="14"></label>
+<button id="scenario-record">Record inputs</button>
+<button id="scenario-run" class="primary">Run checks</button>
+<button id="scenario-cancel" hidden>Stop</button>
+</div>
+<details><summary>Truth table</summary>
+<div id="table-inputs"></div>
+<div class="scenario-tools"><label>Output<select id="table-output"></select></label>
+<button id="table-run">Sample at end tick</button></div></details>
+<pre id="scenario-result" role="status"></pre>
+</dialog>
+</body>
+</html>

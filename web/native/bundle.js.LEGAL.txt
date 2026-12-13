@@ -1,0 +1,6 @@
+/*! fflate 0.8.4 — MIT — see vendor/sdk/fflate/LICENSE */
+/**
+ * @license
+ * Copyright 2010-2024 Three.js Authors
+ * SPDX-License-Identifier: MIT
+ */

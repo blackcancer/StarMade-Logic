@@ -1,0 +1,15 @@
+node_modules/
+.sdk/
+coverage/
+*.log
+.DS_Store
+evidence/
+release/
+test/fixtures/starmadedock/
+docs/PUBLIC_PREVIEW.md
+__pycache__/
+.env
+.env.*
+.npmrc
+*.pem
+*.key

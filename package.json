@@ -1,0 +1,113 @@
+{
+  "name": "starmade-logic",
+  "version": "1.0.0",
+  "description": "StarMade circuit workbench with native inventory palette, direct 3D construction, simulation and manufacturing output.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "test": "node --import ./test/support/register.mjs --test test/*.test.js",
+    "test:coverage": "node tools/test-coverage.mjs",
+    "test:coverage:simulation": "node --import ./test/support/register.mjs --test --experimental-test-coverage --test-coverage-include=src/simulation/*.js --test-coverage-lines=100 --test-coverage-branches=100 test/*.test.js",
+    "test:coverage:server": "node --test --experimental-test-coverage --test-coverage-include=src/server/app.js --test-coverage-lines=100 --test-coverage-branches=100 test/server.test.js test/native-host.test.js",
+    "test:integration": "node --test integration/*.test.js",
+    "check": "node scripts/check.mjs",
+    "validate": "npm run check && npm run typecheck:core && npm run test:coverage",
+    "sdk:install": "node scripts/install-sdks.mjs",
+    "typecheck:core": "tsc -p jsconfig.json",
+    "simulate": "node scripts/simulate.mjs",
+    "demo:simulation": "node scripts/simulate.mjs --project examples/display-simulation.smlogic.json --scenario examples/display-simulation.smscenario.json --output evidence/demo-scenario.json",
+    "test:simulation": "node --test test/simulation.test.js",
+    "build:pdf": "node tools/pdf-deps.mjs",
+    "build:offline": "node tools/build-offline.mjs",
+    "icons:build": "python tools/build_icons.py",
+    "test:browser": "python tools/browser-offline.py",
+    "test:icons": "node --test test/icon-registry.test.js test/visual.test.js",
+    "test:browser:offline": "python tools/browser-offline.py",
+    "test:browser:http": "python tools/browser-smoke.py",
+    "test:assets": "python3 -m unittest discover -s test -p assets_test.py -v",
+    "build:native": "node scripts/build-native.mjs",
+    "test:browser:native": "python tools/browser-native.py",
+    "test:native:installation": "node tools/test-native-installation.mjs",
+    "test:construction": "node --test test/circuit-edits.test.js test/dossier.test.js test/snapshot-hash.test.js",
+    "test:browser:construction": "python tools/browser-construction.py",
+    "test:browser:dossier": "python tools/browser-dossier.py",
+    "test:browser:ergonomics": "python tools/browser-ergonomics.py",
+    "test:browser:editor": "node tools/browser-editor.mjs",
+    "test:browser:clock": "node tools/browser-real-clock.mjs",
+    "test:fixtures": "bash tools/fixtures.sh",
+    "package:check": "bash tools/packages.sh",
+    "build:qr": "node tools/qr-deps.mjs"
+  },
+  "devDependencies": {
+    "@bcoe/v8-coverage": "1.0.2",
+    "base64-js": "1.5.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "ieee754": "1.2.1",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.1.7",
+    "jsdom": "22.1.0",
+    "jsqr": "1.4.0",
+    "pdfkit": "0.21.0",
+    "qrcode-generator": "1.4.4",
+    "svg-to-pdfkit": "0.1.8",
+    "typescript": "5.8.3",
+    "v8-to-istanbul": "9.3.0"
+  },
+  "license": "MIT",
+  "author": "InitSysRev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blackcancer/StarMade-Logic.git"
+  },
+  "homepage": "https://github.com/blackcancer/StarMade-Logic#readme",
+  "bugs": {
+    "url": "https://github.com/blackcancer/StarMade-Logic/issues"
+  },
+  "keywords": [
+    "starmade",
+    "smtpl",
+    "logic",
+    "circuit",
+    "simulation",
+    "schematic"
+  ],
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "starmade-logic": "scripts/start.mjs",
+    "starmade-simulate": "scripts/simulate.mjs"
+  },
+  "files": [
+    "src",
+    "web",
+    "assets",
+    "offline/StarMade-Logic.html",
+    "scripts/start.mjs",
+    "scripts/simulate.mjs",
+    "scripts/load-decoder.mjs",
+    "scripts/install-sdks.mjs",
+    "vendor/runtime",
+    "vendor/THIRD_PARTY_NOTICES.md",
+    "vendor/sdk/*/LICENSE",
+    "vendor/sdk/three/addons/libs/fflate.module.js",
+    "examples",
+    "start.sh",
+    "start.bat",
+    "references.lock.json",
+    "CHANGELOG.md",
+    "docs/*.md",
+    "!docs/PUBLIC_PREVIEW.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

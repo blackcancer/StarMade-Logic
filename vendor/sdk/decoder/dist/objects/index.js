@@ -1,0 +1,30 @@
+/**
+ * @fileoverview Objects  Module  Exports
+ *
+ * Defines high-level StarMade domain objects with typed accessors, mutation helpers, and round-trip serialization support.
+ *
+ * @author InitSysRev
+ * @version 1.0.0
+ */
+/**
+ * Entry point for StarMade business objects.
+ */
+export { Catalog, CatalogEntry } from './Catalog.js';
+export { FactionManager, Faction, FactionMember, FactionRelation, RELATION_WAR, RELATION_NEUTRAL, RELATION_ALLY, RELATION_NAMES } from './Factions.js';
+export { PlayerCharacter, PlayerTransformable } from './PlayerCharacter.js';
+export { PlayerState } from './PlayerState.js';
+export { SegmentControllerObject } from './SegmentController.js';
+export { ChatChannelManager, ChatChannel } from './ChatChannels.js';
+export { ChatLogReader, parseChatLogLine } from './ChatLogs.js';
+export { TradingManager, TradeRoute } from './Trading.js';
+export { NPCFactionManager, SimulationState, SimulationGroup } from './Simulation.js';
+export { FloatingItemsArchive, FloatingItem, FloatingItemSector } from './FloatingItems.js';
+export { ControlElementMapper, ElementCountMap, NPCFactionNewsEvent, LongSet, BlockBuffer, Long2Vector3fMap, Long2TransformMap, decodeSerializable, } from './Serializables.js';
+export { buildEntityFieldViews, buildEditableEntityFields, toEntityFieldView, tagValueToFieldValue, EntityField, fieldValueAsBigInt, fieldValueAsBoolean, fieldValueAsInteger, fieldValueAsNumber, fieldValueAsString, TRANSFORMABLE_FIELD_SCHEMA, PLAYER_CHARACTER_FIELD_SCHEMA, PLAYER_STATE_FIELD_SCHEMA, SEGMENT_CONTROLLER_FIELD_SCHEMA, MANAGER_CONTAINER_FIELD_SCHEMA, } from './EntityFieldView.js';
+export { AiConfigurationState, BlueprintInfo, CargoInventoryBlock, CoreTimerState, EntSlotObject, IgnoredPlayers, InventoryBackupState, ItemsToSpawnWith, ManagerModulesState, ManagerModuleState, ManagerModuleEntryState, ModDataState, ModuleExplosionState, ModuleExplosionsState, NpcDataState, PlayerInfoHistoryEntry, PlayerInfoHistoryList, QuarterManagerState, QuarterState, RaceGateInfo, RailControllerState, RailRequestState, SavedCoordinateEntry, SavedCoordinates, ScanDataRecord, ScanHistory, UnloadedDummiesState, UniqueSegmentPieceState, WarpGateInfo, } from './EntitySlotObjects.js';
+// Components
+export * from './components/index.js';
+// Entities
+export * from './entities/index.js';
+// Enriched views (Phase 4)
+export * from './enriched/index.js';

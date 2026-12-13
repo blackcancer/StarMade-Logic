@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1174 368" role="img" aria-label="Physical layer 3">
+<title>Display writes and delayed logic — physical layer Y=3</title>
+<defs><pattern id="layer-grid" width="94" height="94" patternUnits="userSpaceOnUse" x="70" y="108"><path d="M94 0H0V94" fill="none" stroke="#2e4154" stroke-width="1"/></pattern></defs>
+<rect width="1174" height="368" fill="#101a27"/>
+<text x="30" y="36" fill="#e6edf3" font-family="sans-serif" font-size="20">Display writes and delayed logic / Y = 3</text>
+<text x="30" y="65" fill="#a5b4c6" font-family="sans-serif" font-size="12">X → / Z ↓ · 6 blocks · INITIAL authoring state · O = native orientation index</text>
+<rect x="70" y="108" width="1034" height="188" fill="url(#layer-grid)"/>
+<text x="117" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 0</text>
+<text x="305" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 2</text>
+<text x="493" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 4</text>
+<text x="681" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 6</text>
+<text x="869" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 8</text>
+<text x="1057" y="96" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="middle">X 10</text>
+<text x="55" y="155" fill="#91a8bd" font-family="monospace" font-size="13" text-anchor="end">0</text>
+<g data-block-id="n4" transform="translate(70,108)" tabindex="0" role="button" aria-label="Inverter">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="true" data-visual-status="resolved" data-symbol="not" data-texture-id="433" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#BDE7FF" role="img" aria-label="NOT-Signal"><title>NOT-Signal</title><path d="M19 12L48 32L19 52Z M9 24H19 M9 40H19 M48 32H56"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n4 · #410</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · ON</text>
+<title>Inverter; (0,3,0)</title></g>
+<g data-block-id="n5" transform="translate(258,108)" tabindex="0" role="button" aria-label="Memory">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="line-chevron" data-texture-id="442" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Flip Flop"><title>Flip Flop</title><path d="M8 28H56M22 40L32 28L42 40"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n5 · #667</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · OFF</text>
+<title>Memory; (2,3,0)</title></g>
+<g data-block-id="n6" transform="translate(446,108)" tabindex="0" role="button" aria-label="Delay 14 ticks">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="timer" data-texture-id="440" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="DELAY-Signal"><title>DELAY-Signal</title><path d="M32 8A24 24 0 1 1 9 25 M13 23L32 32"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n6 · #407</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · OFF</text>
+<title>Delay 14 ticks; (4,3,0)</title></g>
+<g data-block-id="n7" transform="translate(634,108)" tabindex="0" role="button" aria-label="Inverted output">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="true" data-visual-status="resolved" data-symbol="activation" data-texture-id="427" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#BDE7FF" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n7 · #405</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · ON</text>
+<title>Inverted output; (6,3,0)</title></g>
+<g data-block-id="n8" transform="translate(822,108)" tabindex="0" role="button" aria-label="Memory output">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="activation" data-texture-id="428" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n8 · #405</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · OFF</text>
+<title>Memory output; (8,3,0)</title></g>
+<g data-block-id="n9" transform="translate(1010,108)" tabindex="0" role="button" aria-label="Delayed output">
+<rect data-node-frame="true" x="4" y="4" width="86" height="86" rx="6" fill="#1d2d40" stroke="#52667d"/>
+<svg x="28" y="10" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="activation" data-texture-id="428" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="47" y="63" text-anchor="middle" fill="#e6edf3" font-family="sans-serif" font-size="12">n9 · #405</text>
+<text x="47" y="80" text-anchor="middle" fill="#a5b4c6" font-family="monospace" font-size="10">O0 · OFF</text>
+<title>Delayed output; (10,3,0)</title></g>
+</svg>

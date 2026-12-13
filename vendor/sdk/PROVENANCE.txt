@@ -1,0 +1,1 @@
+Compiled from the pinned local SDK sources using their TypeScript build configurations. Runtime digests in vendor/runtime/checksums.json.

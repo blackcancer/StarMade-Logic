@@ -1,0 +1,90 @@
+{
+  "format": "starmade-logic-scenario",
+  "schemaVersion": 2,
+  "name": "Diagnostic example: input / inverted output transient overlap",
+  "until": 44,
+  "stimuli": [
+    {
+      "at": 0,
+      "blockId": "n1",
+      "active": true
+    },
+    {
+      "at": 3,
+      "blockId": "n1",
+      "active": false
+    },
+    {
+      "at": 27,
+      "blockId": "n1",
+      "active": true
+    }
+  ],
+  "assertions": [
+    {
+      "id": "first-message",
+      "at": 0,
+      "blockId": "n3",
+      "text": "Status: READY"
+    },
+    {
+      "id": "memory-on",
+      "at": 0,
+      "blockId": "n8",
+      "active": true
+    },
+    {
+      "id": "inversion-off",
+      "at": 0,
+      "blockId": "n7",
+      "active": false
+    },
+    {
+      "id": "false-does-not-toggle-memory",
+      "at": 3,
+      "blockId": "n8",
+      "active": true
+    },
+    {
+      "id": "coalesced-pulse",
+      "at": 17,
+      "blockId": "n9",
+      "active": false
+    },
+    {
+      "id": "second-message",
+      "at": 27,
+      "blockId": "n3",
+      "text": "Status: READY READY"
+    },
+    {
+      "id": "memory-off",
+      "at": 27,
+      "blockId": "n8",
+      "active": false
+    },
+    {
+      "id": "delay-not-yet-due",
+      "at": 40,
+      "blockId": "n9",
+      "active": false
+    },
+    {
+      "id": "delay-due",
+      "at": 41,
+      "blockId": "n9",
+      "active": true
+    }
+  ],
+  "invariants": [
+    {
+      "id": "opposite-input-and-inverter",
+      "kind": "not-both-active",
+      "blockIds": [
+        "n1",
+        "n7"
+      ]
+    }
+  ],
+  "timeUnit": "server-tick"
+}

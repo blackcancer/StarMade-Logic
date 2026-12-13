@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "profile": "starmade-open-e5a3b49",
+  "references": {
+    "decoder": {
+      "repository": "blackcancer/StarMade-Decoder",
+      "commit": "969aff69732b0b1c003b2ed5ce828e12cc772989",
+      "version": "2.5.0",
+      "directory": "vendor/sdk/decoder"
+    },
+    "renderer": {
+      "repository": "blackcancer/StarMade-3D",
+      "commit": "cf572ca8800c483b772b758f10e754fb38941815",
+      "version": "1.4.0",
+      "directory": "vendor/sdk/starmade-3d"
+    },
+    "native": {
+      "repository": "blackcancer/StarMade-Open",
+      "commit": "e5a3b49d86943c4d618cea6512e28fa0b95901df",
+      "maximumTemplateVersion": 5
+    }
+  },
+  "runtimeArtifacts": {
+    "note": "Compiled from the pinned local SDK sources using their TypeScript build configurations. Runtime digests in vendor/runtime/checksums.json."
+  },
+  "nativeInventoryIconSources": {
+    "reference": "native",
+    "indexMethod": "getBuildIconNum(): sheet = icon / 256; tile = icon % 256",
+    "spritePattern": "build-icons-NN-16x16-gui-",
+    "files": {
+      "src/main/java/org/schema/game/client/view/gui/inventory/SingleInventorySlotIcon.java": "4654d7152c3179218fa1cd465d95169272fb80f4",
+      "src/main/java/org/schema/game/client/view/gui/inventory/InventorySlotOverlayElement.java": "befe87aa2a94bc4351ef10835995b39cf80c796e"
+    }
+  }
+}

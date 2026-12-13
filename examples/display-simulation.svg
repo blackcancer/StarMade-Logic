@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -95 926 589" role="img" aria-label="Display writes and delayed logic">
+<title>Display writes and delayed logic — connection schematic</title>
+<defs><marker id="logic-arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><path d="M0 0L10 3.5L0 7Z" fill="#66b5cd"/></marker></defs>
+<rect x="-45" y="-95" width="926" height="589" fill="#101a27"/>
+<text x="-17" y="-60" fill="#e6edf3" font-family="sans-serif" font-size="19">Display writes and delayed logic</text>
+<text x="-17" y="-35" fill="#a5b4c6" font-family="sans-serif" font-size="12" data-diagram-caption="true">Controller → target | Smooth atlas-derived symbols | Initial authoring state — not a simulation</text>
+<path d="M216,155 C286,155 190,35 260,35" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n11: 0,0,0 → 6,0,0</title></path>
+<path d="M216,155 C286,155 190,155 260,155" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n13: 0,0,0 → 0,3,0</title></path>
+<path d="M216,155 C286,155 190,275 260,275" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n15: 0,0,0 → 2,3,0</title></path>
+<path d="M216,155 C286,155 190,395 260,395" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n17: 0,0,0 → 4,3,0</title></path>
+<path d="M476,155 C546,155 450,155 520,155" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n19: 0,3,0 → 6,3,0</title></path>
+<path d="M476,275 C546,275 450,275 520,275" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n21: 2,3,0 → 8,3,0</title></path>
+<path d="M476,395 C546,395 450,395 520,395" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n23: 4,3,0 → 10,3,0</title></path>
+<g data-block-id="n1" transform="translate(0,120)" tabindex="0" role="button" aria-label="Write trigger">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="activation" data-texture-id="428" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Write trigger</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n1 · #405 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(0,0,0) · O0</text>
+<title>Write trigger; Activation Module; initial text: (none)</title></g>
+<g data-block-id="n2" transform="translate(0,0)" tabindex="0" role="button" aria-label="Command Display">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<g data-block-icon="true" data-active="false" data-visual-status="missing-symbol"><rect x="10" y="12" width="42" height="42" rx="5" fill="#182332" stroke="#6b7b8b" stroke-dasharray="3 3"/><text x="31" y="37" text-anchor="middle" fill="#acbccb" font-family="sans-serif" font-size="10.5">#479</text></g>
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Command Display</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n2 · #479 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(1,0,0) · O0</text>
+<title>Command Display; Display Module; initial text: [ADD] READY; Texture 377 has no matching smooth symbol in the supplied pack.</title></g>
+<g data-block-id="n3" transform="translate(260,0)" tabindex="0" role="button" aria-label="Status Display">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<g data-block-icon="true" data-active="false" data-visual-status="missing-symbol"><rect x="10" y="12" width="42" height="42" rx="5" fill="#182332" stroke="#6b7b8b" stroke-dasharray="3 3"/><text x="31" y="37" text-anchor="middle" fill="#acbccb" font-family="sans-serif" font-size="10.5">#479</text></g>
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Status Display</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n3 · #479 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(6,0,0) · O0</text>
+<title>Status Display; Display Module; initial text: Status:; Texture 377 has no matching smooth symbol in the supplied pack.</title></g>
+<g data-block-id="n4" transform="translate(260,120)" tabindex="0" role="button" aria-label="Inverter">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="true" data-visual-status="resolved" data-symbol="not" data-texture-id="433" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#BDE7FF" role="img" aria-label="NOT-Signal"><title>NOT-Signal</title><path d="M19 12L48 32L19 52Z M9 24H19 M9 40H19 M48 32H56"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Inverter</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n4 · #410 · ON</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(0,3,0) · O0</text>
+<title>Inverter; NOT-Signal; initial text: (none)</title></g>
+<g data-block-id="n5" transform="translate(260,240)" tabindex="0" role="button" aria-label="Memory">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="line-chevron" data-texture-id="442" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Flip Flop"><title>Flip Flop</title><path d="M8 28H56M22 40L32 28L42 40"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Memory</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n5 · #667 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(2,3,0) · O0</text>
+<title>Memory; Flip Flop; initial text: (none)</title></g>
+<g data-block-id="n6" transform="translate(260,360)" tabindex="0" role="button" aria-label="Delay 14 ticks">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="timer" data-texture-id="440" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="DELAY-Signal"><title>DELAY-Signal</title><path d="M32 8A24 24 0 1 1 9 25 M13 23L32 32"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Delay 14 ticks</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n6 · #407 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(4,3,0) · O0</text>
+<title>Delay 14 ticks; DELAY-Signal; initial text: (none)</title></g>
+<g data-block-id="n7" transform="translate(520,120)" tabindex="0" role="button" aria-label="Inverted output">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="true" data-visual-status="resolved" data-symbol="activation" data-texture-id="427" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#BDE7FF" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Inverted output</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n7 · #405 · ON</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(6,3,0) · O0</text>
+<title>Inverted output; Activation Module; initial text: (none)</title></g>
+<g data-block-id="n8" transform="translate(520,240)" tabindex="0" role="button" aria-label="Memory output">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="activation" data-texture-id="428" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Memory output</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n8 · #405 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(8,3,0) · O0</text>
+<title>Memory output; Activation Module; initial text: (none)</title></g>
+<g data-block-id="n9" transform="translate(520,360)" tabindex="0" role="button" aria-label="Delayed output">
+<rect data-node-frame="true" width="216" height="84" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<svg x="10" y="12" data-block-icon="true" data-active="false" data-visual-status="resolved" data-symbol="activation" data-texture-id="428" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="round" color="#FFDBAD" role="img" aria-label="Activation Module"><title>Activation Module</title><path fill="currentColor" stroke="none" d="M32 8C21 8 14 18 14 32S21 56 32 56S50 46 50 32S43 8 32 8Z"></path></svg>
+
+<text x="61" y="24" fill="#edf3fa" font-family="sans-serif" font-size="13">Delayed output</text>
+<text x="61" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="10.5" data-state-label="true">n9 · #405 · OFF</text>
+<text x="61" y="65" fill="#a5b4c6" font-family="monospace" font-size="10.5">(10,3,0) · O0</text>
+<title>Delayed output; Activation Module; initial text: (none)</title></g>
+</svg>

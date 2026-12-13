@@ -1,0 +1,4 @@
+# Browser and visual-qualification tools only; not needed to run the portable app.
+playwright==1.57.0
+PyMuPDF==1.26.7
+Pillow==12.3.0

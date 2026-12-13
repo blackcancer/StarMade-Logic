@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="-3 0 112 112"><title>StarMade Logic</title><g data-logic-mark="">
+<path fill="#91efff" d="M8 36 53 13 98 36 53 59Z"/>
+<path fill="#31d4ff" d="M8 42 50 64V108L8 86Z"/>
+<path fill="#408aff" d="M56 64 98 42V86L56 108Z"/>
+<path fill="#101823" d="M17 55 25 59V80L43 89V97L17 84Z"/>
+<path fill="none" stroke="#101823" stroke-width="5.5" d="M56 84 67 78V67L81 60V82L94 75"/>
+<circle cx="94" cy="75" r="5" fill="#101823"/>
+<path d="M39 13 55 5 71 13V29L55 37 39 29Z" stroke="#101823" stroke-width="7" stroke-linejoin="round"/>
+<path fill="#ffd68a" d="M39 13 55 5 71 13 55 21Z"/>
+<path fill="#ff9e38" d="M39 13 55 21V37L39 29Z"/>
+<path fill="#ff691e" d="M55 21 71 13V29L55 37Z"/>
+</g></svg>

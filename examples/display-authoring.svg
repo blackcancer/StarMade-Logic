@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -100 1160 560" role="img" aria-label="Display authoring example">
+<title>Display authoring example — connection schematic</title>
+<defs><marker id="logic-arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><path d="M0 0L10 3.5L0 7Z" fill="#66b5cd"/></marker></defs>
+<rect x="-180" y="-100" width="1160" height="560" fill="#101a27"/>
+<text x="-152" y="-65" fill="#e6edf3" font-family="sans-serif" font-size="19">Display authoring example</text>
+<text x="-152" y="-40" fill="#a5b4c6" font-family="sans-serif" font-size="12">Controller → target | Generic block symbols | Initial authoring state — not a simulation</text>
+<path d="M172,35 C242,35 140,35 210,35" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n5: 0,0,0 → 2,0,0</title></path>
+<path d="M382,35 C452,35 350,35 420,35" fill="none" stroke="#66b5cd" stroke-width="2" marker-end="url(#logic-arrow)"><title>n7: 2,0,0 → 4,0,0</title></path>
+<g data-block-id="n1" transform="translate(0,0)" tabindex="0" role="button" aria-label="Controller example">
+<rect width="172" height="76" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<text x="12" y="23" fill="#edf3fa" font-family="sans-serif" font-size="14">Controller example</text>
+<text x="12" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="11">n1 · type 405 · OFF</text>
+<text x="12" y="62" fill="#a5b4c6" font-family="monospace" font-size="11">(0,0,0) · O0</text>
+<title>Controller example; block type 405; initial text: (none)</title></g>
+<g data-block-id="n2" transform="translate(210,0)" tabindex="0" role="button" aria-label="Source Display">
+<rect width="172" height="76" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<text x="12" y="23" fill="#edf3fa" font-family="sans-serif" font-size="14">Source Display</text>
+<text x="12" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="11">n2 · type 479 · OFF</text>
+<text x="12" y="62" fill="#a5b4c6" font-family="monospace" font-size="11">(2,0,0) · O0</text>
+<title>Source Display; block type 479; initial text: [ADD]Hello</title></g>
+<g data-block-id="n3" transform="translate(420,0)" tabindex="0" role="button" aria-label="Target Display">
+<rect width="172" height="76" rx="7" fill="#1d2d40" stroke="#52667d" stroke-width="1.5"/>
+<text x="12" y="23" fill="#edf3fa" font-family="sans-serif" font-size="14">Target Display</text>
+<text x="12" y="44" fill="#a5b4c6" font-family="sans-serif" font-size="11">n3 · type 479 · OFF</text>
+<text x="12" y="62" fill="#a5b4c6" font-family="monospace" font-size="11">(4,0,0) · O0</text>
+<title>Target Display; block type 479; initial text: Status: </title></g>
+</svg>

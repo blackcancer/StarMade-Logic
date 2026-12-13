@@ -1,0 +1,2 @@
+/** @fileoverview Public skin archive models; textures remain opaque image bytes. */
+export { SkinDocument, SKIN_TEXTURE_FILES } from './SkinDocument.js';
