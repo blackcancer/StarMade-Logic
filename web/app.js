@@ -2039,9 +2039,9 @@ renderPalette();renderHeldBlock();
 render();
 safely(()=>nativeView.loadAssets());
 safely(async () => {
-  if (globalThis.STARMADE_LOGIC_HOST?.offline) { localize($('sdk-status'),'Offline · Decoder 2.5.0 ready · 3D: choose your game folder'); return; }
+  if (globalThis.STARMADE_LOGIC_HOST?.offline) { localize($('sdk-status'),'Offline · Decoder 2.5.2 ready · 3D: choose your game folder'); return; }
   const response = await fetch('/api/status'); const result = await response.json(); decoderReady = result.decoder === true;
-  localize($('sdk-status'),decoderReady ? result.native3D?'Decoder 2.5.0 ready · SMTPL enabled · Native 3D ready':'Decoder 2.5.0 ready · SMTPL enabled' : 'Packaged Decoder unavailable — check the runtime integrity');
+  localize($('sdk-status'),decoderReady ? result.native3D?'Decoder 2.5.2 ready · SMTPL enabled · Native 3D ready':'Decoder 2.5.2 ready · SMTPL enabled' : 'Packaged Decoder unavailable — check the runtime integrity');
   $('sdk-status').title = technical(document,{message:result.message ?? ''},'E_DEPENDENCY');
   $('save-template').disabled = $('open-template').disabled = !decoderReady;
 });

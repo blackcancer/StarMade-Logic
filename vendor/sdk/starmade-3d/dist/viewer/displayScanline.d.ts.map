@@ -1,1 +1,1 @@
-{"version":3,"file":"displayScanline.d.ts","sourceRoot":"","sources":["../../../srv/dev/StarMade-3D/src/viewer/displayScanline.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,iBAAiB,EAAE,MAAM,OAAO,CAAC;AAG/C,sFAAsF;AACtF,wBAAgB,2BAA2B,CAAC,QAAQ,EAAE,iBAAiB;;;;;;;;;;EAkBtE"}
+{"version":3,"file":"displayScanline.d.ts","sourceRoot":"","sources":["../../src/viewer/displayScanline.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,iBAAiB,EAAE,MAAM,OAAO,CAAC;AAG/C,sFAAsF;AACtF,wBAAgB,2BAA2B,CAAC,QAAQ,EAAE,iBAAiB;;;;;;;;;;EAkBtE"}

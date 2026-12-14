@@ -84,7 +84,7 @@ export class NativeAssetHost {
     if(!shaders['data/shader/scanline/scanline.frag.glsl'])throw new Error('Missing Display scanline shader');
     this.#shaders=Buffer.from(JSON.stringify(shaders));
     const config=await this.asset('/native/config/BlockConfig.xml');
-    this.#manifest={ready:true,renderer:'StarMade-3D 1.4.0',three:'0.164.1',decoder:'2.5.0',tileSize,textures,iconSheets,
+    this.#manifest={ready:true,renderer:'StarMade-3D 1.4.2',three:'0.164.1',decoder:'2.5.2',tileSize,textures,iconSheets,
       configSha256:createHash('sha256').update(config.data).digest('hex'),shaderCount:Object.keys(shaders).length,
       config:'/native/config/BlockConfig.xml',types:'/native/config/BlockTypes.properties',shaders:'/native/shaders.json',
       overlay:'/native/block/overlays.png',fontFamily:'StarMadeDisplay',fonts:{regular:'/native/font/Monda-Regular.ttf',bold:'/native/font/Monda-Bold.ttf'},

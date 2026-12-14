@@ -11,7 +11,7 @@ export declare class GeometryView {
     readonly offsets: Map<string, Point>;
     focus(camera: Point, radius?: number): void;
 }
-type Request = Pick<GeometryOptions, 'signal' | 'onProgress'> & {
+type Request = Pick<GeometryOptions, 'signal' | 'onProgress' | 'segmentOptions'> & {
     view?: GeometryView;
     parallel?: boolean;
 };
@@ -21,7 +21,7 @@ export declare class BlueprintGeometryHost {
     private readonly pool;
     private busy;
     constructor(directory: string, workers?: number, memoryBytes?: number, diskBytes?: number);
-    stream(source: string, { view, signal, parallel, onProgress }?: Request): AsyncGenerator<import("starmade-decoder").BlueprintStreamEvent, void, unknown>;
+    stream(source: string, { view, signal, parallel, onProgress, segmentOptions }?: Request): AsyncGenerator<import("starmade-decoder").BlueprintStreamEvent, void, unknown>;
     /** Keep the sender's revision immutable. Only acknowledged receivers can use deltas. */
     refresh(source: string, previous: GeometryRevision | null, receiverId: string | null, request?: Request): Promise<{
         revision: GeometryRevision;

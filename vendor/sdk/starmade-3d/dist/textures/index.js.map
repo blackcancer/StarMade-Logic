@@ -1,1 +1,1 @@
-{"version":3,"file":"index.js","sourceRoot":"","sources":["../../../srv/dev/StarMade-3D/src/textures/index.ts"],"names":[],"mappings":"AAAA,cAAc,gBAAgB,CAAC","sourcesContent":["export * from \"./cubeAtlas.js\";\n"]}
+{"version":3,"file":"index.js","sourceRoot":"","sources":["../../src/textures/index.ts"],"names":[],"mappings":"AAAA,cAAc,gBAAgB,CAAC","sourcesContent":["export * from \"./cubeAtlas.js\";\n"]}

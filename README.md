@@ -1,4 +1,7 @@
-# StarMade-Logic — 1.0.0
+# StarMade-Logic
+
+The development build uses Node.js 24, StarMade-Decoder 2.5.2 and StarMade-3D 1.4.2.
+The download and npx commands below refer to the published 1.0.0 release.
 
 A local circuit workbench for StarMade: automatic game symbols, a 2D schematic,
 physical layer plans, digital signal waveforms, simulation and native 3D construction.
@@ -9,7 +12,7 @@ This release uses the game's inventory pictures in its component palette.
 
 ## Install
 
-Download the [portable HTML](https://github.com/blackcancer/StarMade-Logic/releases/latest) and open it in a desktop browser, or use Node.js 22.16 or later.
+Download the [portable HTML](https://github.com/blackcancer/StarMade-Logic/releases/latest) and open it in a desktop browser, or use Node.js 24 or later.
 
 ```sh
 npx --yes starmade-logic@1.0.0
@@ -111,7 +114,7 @@ Reset clears them. Initial values of imported gates are preserved.
 
 ## Optional local-server edition
 
-Requires Node.js >=22.16.0. The shipped runtimes are ready: **do not install/build
+Requires Node.js >=24.0.0. The shipped runtimes are ready: **do not install/build
 SDKs to launch this version**.
 
 ```sh
@@ -220,7 +223,7 @@ radius, filtering and material conventions. No abstract cube renderer is used as
 a fallback. Native picking, 2D selection, camera controls and live states work on
 the same immutable authoring document.
 
-**Actual SMTPL I/O is packaged.** Both editions use StarMade-Decoder 2.5.0. Export
+**Actual SMTPL I/O is packaged.** Both editions use StarMade-Decoder 2.5.2. Export
 uses authoring initial states, never transient simulation values. A file import
 starts a new simulation epoch even when its circuit is identical to the previous
 one. Existing metadata, inverse connection groups and 64-bit position keys are
@@ -253,7 +256,7 @@ this release is **not** a complete StarMade simulation or a V1 certificate.
 
 ## Validation and rebuilding
 
-Use Node 22.16.0 or newer and install the pinned test dependencies with `npm ci`.
+Use Node 24.0.0 or newer and install the pinned test dependencies with `npm ci`.
 Run `npm run test:fixtures` to fetch the three community templates directly from
 StarMade Dock and verify their SHA-256 digests before running the suite. They
 are excluded from the repository and release packages.

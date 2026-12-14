@@ -5,15 +5,15 @@ not need a network connection or an SDK build merely to open a circuit.
 
 | Component | Version | Source / notice |
 |---|---|---|
-| StarMade-Decoder | 2.5.0 | `sdk/decoder/LICENSE`; commit `969aff69732b0b1c003b2ed5ce828e12cc772989` |
-| StarMade-3D | 1.4.0 | `sdk/starmade-3d/LICENSE`; implementation baseline `cf572ca8800c483b772b758f10e754fb38941815` |
+| StarMade-Decoder | 2.5.2 | `sdk/decoder/LICENSE`; commit `b1b85001f7cbb02aee7adac0d523cbe1e2363bae` |
+| StarMade-3D | 1.4.2 | `sdk/starmade-3d/LICENSE`; implementation baseline `f160edaeb804a5918733673afb56d68128648f09` |
 | Three.js | 0.164.1 | `sdk/three/LICENSE` |
 | fflate | 0.8.4 | `sdk/fflate/LICENSE`, replaces the copy in the Three.js add-ons |
 | buffer | 6.0.3 | `sdk/buffer/LICENSE` |
 | base64-js | 1.5.1 | `sdk/base64-js/LICENSE` |
 | ieee754 | 1.2.1 | `sdk/ieee754/LICENSE` |
 
-Compiled from the pinned local SDK sources using their TypeScript build configurations. Runtime digests in vendor/runtime/checksums.json. See `references.lock.json`.
+Bundled from the pinned npm distributions. Renderer sources come from the matching Git commit. Runtime digests in vendor/runtime/checksums.json. See `references.lock.json`.
 
 The native connection geometry is an explicit Java-to-JavaScript adaptation of
 StarMade-Open's ConnectionDrawer at `e5a3b49d86943c4d618cea6512e28fa0b95901df`.

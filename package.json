@@ -4,7 +4,7 @@
   "description": "StarMade circuit workbench with native inventory palette, direct 3D construction, simulation and manufacturing output.",
   "type": "module",
   "engines": {
-    "node": ">=22.16.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "start": "node scripts/start.mjs",

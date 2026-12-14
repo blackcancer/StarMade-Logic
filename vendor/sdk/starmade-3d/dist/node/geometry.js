@@ -30,13 +30,13 @@ export class BlueprintGeometryHost {
         this.cache = new SegmentCache({ directory, memoryBytes, diskBytes });
         this.pool = new GeometryPool(workers);
     }
-    async *stream(source, { view, signal, parallel, onProgress } = {}) {
+    async *stream(source, { view, signal, parallel, onProgress, segmentOptions } = {}) {
         const pool = parallel && !this.busy ? this.pool : undefined;
         if (pool)
             this.busy = true;
         try {
             for await (const event of streamGeometry(source, {
-                pool, cache: this.cache, signal, onProgress, selection: view?.selection,
+                pool, cache: this.cache, signal, onProgress, segmentOptions, selection: view?.selection,
                 workingBytes: this.pool.size * 524288
             })) {
                 if (event.kind === 'entity')

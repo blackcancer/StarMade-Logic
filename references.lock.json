@@ -4,15 +4,17 @@
   "references": {
     "decoder": {
       "repository": "blackcancer/StarMade-Decoder",
-      "commit": "969aff69732b0b1c003b2ed5ce828e12cc772989",
-      "version": "2.5.0",
-      "directory": "vendor/sdk/decoder"
+      "commit": "b1b85001f7cbb02aee7adac0d523cbe1e2363bae",
+      "version": "2.5.2",
+      "directory": "vendor/sdk/decoder",
+      "integrity": "sha512-7p3KGhOiiWdlCvRLmMJ7fhwxvgRwuSxKeGSYiCXR+Gub2OMv5MHoFp93C90IzsmIPUoMQ1LCgkLrqYT2LP2dbA=="
     },
     "renderer": {
       "repository": "blackcancer/StarMade-3D",
-      "commit": "cf572ca8800c483b772b758f10e754fb38941815",
-      "version": "1.4.0",
-      "directory": "vendor/sdk/starmade-3d"
+      "commit": "f160edaeb804a5918733673afb56d68128648f09",
+      "version": "1.4.2",
+      "directory": "vendor/sdk/starmade-3d",
+      "integrity": "sha512-bOsnhCCWUJA6y5DwwJ+M2pENqSS6GYxPtRwFs/TGKDnWM8OaZWBapUJUNbJquLocyRFVFX4oDZg1byxFWGAYvQ=="
     },
     "native": {
       "repository": "blackcancer/StarMade-Open",
@@ -21,7 +23,7 @@
     }
   },
   "runtimeArtifacts": {
-    "note": "Compiled from the pinned local SDK sources using their TypeScript build configurations. Runtime digests in vendor/runtime/checksums.json."
+    "note": "Bundled from the pinned npm distributions. Renderer sources come from the matching Git commit. Runtime digests in vendor/runtime/checksums.json."
   },
   "nativeInventoryIconSources": {
     "reference": "native",

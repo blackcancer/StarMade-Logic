@@ -37,10 +37,10 @@ export interface ConfigEntryMeta {
     /** Explanation supplied by the game reference. */
     readonly description: string;
 }
-/** Current StarMade-Open server settings at e5a3b49; 210 active keys. */
+/** All 212 server settings for StarMade 0.305.11. */
 export declare const SERVER_CONFIG_SCHEMA: Readonly<Record<string, ConfigEntryMeta>>;
-/** Exact game source revision used to qualify the public settings schema. */
-export declare const SERVER_CONFIG_SCHEMA_SOURCE = "e5a3b49d86943c4d618cea6512e28fa0b95901df";
+/** Exact game build used to qualify the public settings schema. */
+export declare const SERVER_CONFIG_SCHEMA_SOURCE = "0.305.11#20261012_094029";
 /**
  * Defines the ConfigValue type used by StarMade configuration loading, editing, and metadata enrichment.
  */

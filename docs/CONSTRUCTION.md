@@ -95,7 +95,7 @@ evidence. The sample is a reconstruction aid, not an electrical safety document.
 
 ## Native/browser reference boundaries
 
-The integrated renderer remains StarMade-3D 1.4.0 / Three r164.1. The host uses actual
+The integrated renderer remains StarMade-3D 1.4.2 / Three r164.1. The host uses actual
 raycaster face normals and pointer event/capture behavior. Reference documentation:
 https://threejs.org/docs/pages/Raycaster.html
 https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events

@@ -56,7 +56,7 @@ export async function nativeManifestFromFiles(files){
       iconSheets.push({layer:Number(match[1]),url:await asset(path,'image/png')});
     }
     const fonts={regular:await asset('data/font/Monda-Regular.ttf','font/ttf'),bold:await asset('data/font/Monda-Bold.ttf','font/ttf')};
-    return {manifest:{ready:true,source:'User-selected local files; no network transfer',renderer:'StarMade-3D 1.4.0',three:'0.164.1',decoder:'2.5.0',tileSize,textures,backgrounds,fonts,fontFamily:'StarMadeDisplay',
+    return {manifest:{ready:true,source:'User-selected local files; no network transfer',renderer:'StarMade-3D 1.4.2',three:'0.164.1',decoder:'2.5.2',tileSize,textures,backgrounds,fonts,fontFamily:'StarMadeDisplay',
       config,types,iconSheets,shaders:makeUrl(JSON.stringify(shaders),'application/json'),overlay:await asset(`data/textures/block/Default/${tileSize}/overlays.png`,'image/png'),shaderCount:Object.keys(shaders).length},dispose};
   }catch(error){dispose();throw error;}
 }

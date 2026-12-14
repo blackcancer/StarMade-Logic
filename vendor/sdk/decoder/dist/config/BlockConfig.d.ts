@@ -658,8 +658,13 @@ export declare class BlockConfig {
      * @returns The computed StarMade-Decoder value.
      */
     [Symbol.iterator](): IterableIterator<BlockDefinition>;
-    /** Resolves an XML BlockTypes key or numeric id to a stable block reference. */
-    resolveReference(typeNameOrId: string | number): BlockReference;
+    /**
+     * Resolves a block against this catalogue first. An optional older catalogue
+     * can identify retired blocks (such as LOCK_BOX before 0.305.11) for display.
+     * Neither the ID nor the XML key may have been reassigned locally.
+     * This lookup never adds a legacy definition to the writable catalogue.
+     */
+    resolveReference(typeNameOrId: string | number, legacy?: BlockConfig): BlockReference;
     /** Resolves a parsed ingredient to a stable block reference with count. */
     resolveIngredient(ingredient: BlockIngredient): BlockIngredientReference;
     /** Returns StarMade-Open-inspired element information for a block ID. */

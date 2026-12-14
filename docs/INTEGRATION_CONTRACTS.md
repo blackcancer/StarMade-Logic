@@ -4,11 +4,11 @@
 
 References inspected for this foundation:
 
-- `blackcancer/StarMade-Decoder@969aff69732b0b1c003b2ed5ce828e12cc772989`
+- `blackcancer/StarMade-Decoder@b1b85001f7cbb02aee7adac0d523cbe1e2363bae`
   - `src/smd3/SmtplParser.ts`
   - `src/smd3/SmtplWriter.ts`
   - `src/smd3/index.ts`
-- `blackcancer/StarMade-3D@cf572ca8800c483b772b758f10e754fb38941815`
+- `blackcancer/StarMade-3D@f160edaeb804a5918733673afb56d68128648f09`
   - `package.json`
   - `src/index.ts`
 - `blackcancer/StarMade-Open@e5a3b49d86943c4d618cea6512e28fa0b95901df`
@@ -88,7 +88,7 @@ are retained; native rotation and selection conversion need their own contracts.
 
 ## StarMade-3D boundary — implemented in alpha.5
 
-StarMade-3D 1.4.0 and Three.js 0.164.1 now execute in the workbench. The
+StarMade-3D 1.4.2 and Three.js 0.164.1 now execute in the workbench. The
 asset-dependent renderer is supplied as a prebuilt bundle. It consumes immutable
 model revisions and detached runtime snapshots, preserves selection identities,
 and disposes view-owned resources. Game fonts/textures/shaders come only from an

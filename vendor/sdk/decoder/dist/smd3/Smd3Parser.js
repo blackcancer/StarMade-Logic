@@ -2,9 +2,9 @@
  * @fileoverview Bounded StarMade SMD3 region decoder.
  *
  * Region headers contain 4,096 big-endian offset/size pairs. Segment headers,
- * SINGLE values and BITMAP words are also big-endian. Compressed block arrays
- * are little-endian: zlib-compressed 24-bit values before v7, raw LZ4
- * compressed native little-endian 32-bit values in v7 (x86/ARM game builds).
+ * SINGLE values and BITMAP words are also big-endian. Dense v2 arrays use big-endian
+ * 24-bit words. Versions 3–6 use little-endian 24-bit words. Both use zlib.
+ * Version 7 uses raw LZ4 with little-endian 32-bit words.
  *
  * Strict parsing never silently omits a segment. Recovery returns diagnostics
  * and complete=false; writeSmd3 refuses such partial results. SINGLE_SIDE_EDGE
@@ -93,7 +93,7 @@ export function parseSmd3(data, options = {}) {
             if (decodedBlocks > maxBlocks)
                 throw new DecodeError('E_LIMIT', 'SMD3 decoded block budget exceeded', { offset: absPos });
             // A bounded slice prevents a malformed payload from reading the next sector.
-            segments.push(parseSegment(buf.subarray(absPos, absPos + rawSize), normals, options.legacyV7ZlibBigEndian === true));
+            segments.push(parseSegment(buf.subarray(absPos, absPos + rawSize), normals, options.legacyV7ZlibBigEndian === true, options.v2Styles));
         }
         catch (error) {
             reportDecodeFailure(error, mode, diagnostics, { offset: absPos, path: `segment[${i}]` });
@@ -106,32 +106,59 @@ export function parseSmd3(data, options = {}) {
  * @param b - Exactly the declared record bytes (may include sector padding).
  * @param normals - Optional caller-provided geometry context.
  * @param legacyBE - Explicit opt-in for the historical SDK's incorrect v7 byte order.
+ * @param styles - Optional v2 block style table indexed by type.
  * @returns One complete segment.
  * @throws {DecodeError} For an unsupported representation or invalid record.
  */
-function parseSegment(b, normals, legacyBE) {
-    const compact = parseSegmentWords(b, normals, legacyBE);
+function parseSegment(b, normals, legacyBE, styles) {
+    const compact = parseSegmentWords(b, normals, legacyBE, styles);
     const blocks = Array.from(compact.words, decodeBlockWord);
     return { x: compact.x, y: compact.y, z: compact.z,
         lastChanged: compact.lastChanged, version: compact.version, blocks,
         blockCount: compact.blockCount };
 }
 /** Decodes all on-disk representations directly to canonical block words. */
-function parseSegmentWords(b, normals, legacyBE, nativeWords) {
+function parseSegmentWords(b, normals, legacyBE, styles, nativeWords) {
     const need = (size) => {
         if (!Number.isSafeInteger(size) || size < 0 || size > b.length)
             throw new DecodeError('E_TRUNCATED', 'Segment payload exceeds its declared size');
     };
     need(22);
     const version = b[0];
-    if (version < 3 || version > VERSION_4BYTE)
+    if (version < 2 || version > VERSION_4BYTE)
         throw new DecodeError('E_UNSUPPORTED', `Unsupported SMD3 segment version ${version}`, { format: 'smd3', version, field: 'version' });
     const lastChanged = b.readBigInt64BE(1);
     const x = b.readInt32BE(9), y = b.readInt32BE(13), z = b.readInt32BE(17);
     const dataByte = b[21];
     let words;
     let blockCount = 0;
-    if (dataByte === DATA_EMPTY) {
+    if (version === 2) {
+        if (dataByte !== DATA_AVAILABLE)
+            throw new DecodeError('E_UNSUPPORTED', 'Only dense v2 SMD3 records are supported');
+        need(26);
+        if ((x | y | z) & 31)
+            throw new DecodeError('E_FORMAT', 'Unaligned v2 segment coordinates');
+        const size = b.readInt32BE(22);
+        if (size <= 0 || size !== b.length - 26)
+            throw new DecodeError('E_FORMAT', 'Invalid v2 segment length');
+        let result;
+        try {
+            result = inflateSync(b.subarray(26), { info: true, maxOutputLength: BLOCK_COUNT * 3 });
+        }
+        catch (cause) {
+            throw new DecodeError('E_FORMAT', 'Invalid or oversized v2 zlib payload', { cause });
+        }
+        if (result.engine.bytesWritten !== size || result.buffer.length !== BLOCK_COUNT * 3) {
+            throw new DecodeError('E_FORMAT', 'Unexpected v2 compressed or inflated byte count');
+        }
+        words = new Uint32Array(BLOCK_COUNT);
+        for (let i = 0; i < BLOCK_COUNT; i++) {
+            const raw = result.buffer.readUIntBE(i * 3, 3);
+            words[i] = migrateV2(raw, styles);
+            blockCount += Number((raw & 0x7ff) !== 0);
+        }
+    }
+    else if (dataByte === DATA_EMPTY) {
         words = new Uint32Array(BLOCK_COUNT);
     }
     else if (dataByte === DATA_SINGLE || dataByte === DATA_SINGLE_SIDE_EDGE) {
@@ -246,10 +273,38 @@ function parseSegmentWords(b, normals, legacyBE, nativeWords) {
     }
     return { x, y, z, lastChanged, version, words, blockCount };
 }
+/**
+ * Snapshots the historical type-to-style mapping for direct and worker decoding.
+ * Pass BlockConfig or an iterable of its definitions. Unknown types keep their nibble.
+ */
+export function createSmd3V2Styles(catalogue) {
+    const styles = new Uint8Array(2048);
+    for (const { id, blockStyle } of catalogue) {
+        if (id > 0 && id < styles.length && [2, 4, 5, 6].includes(blockStyle))
+            styles[id] = blockStyle;
+    }
+    return styles;
+}
+/** Applies SegmentData3Byte orientation semantics. All four algorithm tables have 24 entries plus an icon. */
+function migrateV2(raw, styles) {
+    const type = raw & 0x7ff;
+    const hp = Math.min(127, (raw >>> 11) & 255);
+    const inactive = (raw >>> 19) & 1;
+    const style = styles?.[type];
+    const nibble = raw >>> 20;
+    const orientation = style === 2 || style === 4 || style === 5 || style === 6
+        ? (nibble + inactive * 16) % 24 : nibble;
+    return type | (hp << 13) | ((1 - inactive) << 20) | (orientation << 21);
+}
+/** Decodes one unsigned big-endian v2 value, retaining original fields alongside the canonical projection. */
+export function decodeSmd3V2Word(raw, styles) {
+    boundedInteger(raw, 'v2 word', 0xffffff);
+    return { ...decodeBlockWord(migrateV2(raw, styles)), raw, rawHp: (raw >>> 11) & 255, rawOrientation: raw >>> 20 };
+}
 /** Compact one already bounded record for demand-driven readers. */
 export function decodeSmd3RecordWords(record, options = {}, nativeWords) {
     const normals = options.sideNormals ? normalizeIcoSideNormals(options.sideNormals) : undefined;
-    return parseSegmentWords(record, normals, options.legacyV7ZlibBigEndian === true, nativeWords);
+    return parseSegmentWords(record, normals, options.legacyV7ZlibBigEndian === true, options.v2Styles, nativeWords);
 }
 /**
  * Interprets a raw word using its version's bit allocation.

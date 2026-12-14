@@ -21,3 +21,18 @@ test('packaged browser Decoder reads and writes the native Rail Clock',async()=>
  assert.equal(template.pieces.length,22);
  assert.equal(sdk.parseSmtpl(sdk.writeSmtpl(template)).pieces.length,22);
 });
+
+test('Node 24 and both SDK versions agree across builds and packaged distributions',async()=>{
+ const json=async path=>JSON.parse(await readFile(path,'utf8'));
+ const {references}=await json('references.lock.json');
+ assert.equal((await json('package.json')).engines.node,'>=24.0.0');
+ assert.equal((await readFile('.nvmrc','utf8')).trim(),'24');
+ for(const name of ['validate','packages']){
+  assert.match(await readFile('.github/workflows/'+name+'.yml','utf8'),/node-version: ['"]24['"]/);
+ }
+ for(const [sdk,version] of [[references.decoder,'2.5.2'],[references.renderer,'1.4.2']]){
+  assert.equal(sdk.version,version);
+  assert.equal((await json(sdk.directory+'/package.json')).version,version);
+  assert.match(sdk.integrity,/^sha512-[A-Za-z0-9+/]{86}==$/);
+ }
+});

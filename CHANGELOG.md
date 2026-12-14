@@ -1,3 +1,9 @@
+# Unreleased
+
+- Use Node.js 24 as the minimum runtime for the workbench, builds and CI.
+- Update the packaged SDKs to StarMade-Decoder 2.5.2 and StarMade-3D 1.4.2.
+- Rebuild the native and offline editions with the updated SDKs.
+
 # 1.0.0 — First public release
 
 - Edit circuits in schematic, layer, signal and native 3D views with shared playback.

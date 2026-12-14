@@ -9,7 +9,7 @@
 /**
  * Public exports for the smd3 module.
  */
-export { parseSmd3, indexToPos, posToIndex, getBlock, CHUNK_DIM, BLOCK_COUNT, DATA_AVAILABLE, DATA_EMPTY, DATA_SINGLE, DATA_BITMAP, DATA_SINGLE_SIDE_EDGE, VERSION_4BYTE, } from './Smd3Parser.js';
+export { parseSmd3, createSmd3V2Styles, decodeSmd3V2Word, indexToPos, posToIndex, getBlock, CHUNK_DIM, BLOCK_COUNT, DATA_AVAILABLE, DATA_EMPTY, DATA_SINGLE, DATA_BITMAP, DATA_SINGLE_SIDE_EDGE, VERSION_4BYTE, } from './Smd3Parser.js';
 export { streamSmd3 } from './Smd3Stream.js';
 export { streamBlueprintFolder } from './BlueprintStream.js';
 export { streamSment } from './SmentStream.js';

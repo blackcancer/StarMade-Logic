@@ -1,6 +1,6 @@
 /**
  * @fileoverview
- * Loss-aware boundary between StarMade-Decoder 2.5.0 and LogicDocument.
+ * Loss-aware boundary between StarMade-Decoder 2.5.2 and LogicDocument.
  *
  * The adapter calls the SDK's parseSmtpl/writeSmtpl and packed-position helpers;
  * it does not contain a second binary parser or writer. Native inverse connection

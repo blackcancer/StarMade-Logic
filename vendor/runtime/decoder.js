@@ -435,15 +435,15 @@ function parseSmd3(data, options = {}) {
       decodedBlocks += BLOCK_COUNT;
       if (decodedBlocks > maxBlocks)
         throw new DecodeError("E_LIMIT", "SMD3 decoded block budget exceeded", { offset: absPos });
-      segments.push(parseSegment(buf.subarray(absPos, absPos + rawSize), normals, options.legacyV7ZlibBigEndian === true));
+      segments.push(parseSegment(buf.subarray(absPos, absPos + rawSize), normals, options.legacyV7ZlibBigEndian === true, options.v2Styles));
     } catch (error) {
       reportDecodeFailure(error, mode, diagnostics, { offset: absPos, path: `segment[${i}]` });
     }
   }
   return { headerVersion: buf[0], segments, usedSlots, complete: diagnostics.length === 0, diagnostics };
 }
-function parseSegment(b, normals, legacyBE) {
-  const compact = parseSegmentWords(b, normals, legacyBE);
+function parseSegment(b, normals, legacyBE, styles) {
+  const compact = parseSegmentWords(b, normals, legacyBE, styles);
   const blocks = Array.from(compact.words, decodeBlockWord);
   return {
     x: compact.x,
@@ -455,21 +455,45 @@ function parseSegment(b, normals, legacyBE) {
     blockCount: compact.blockCount
   };
 }
-function parseSegmentWords(b, normals, legacyBE, nativeWords) {
+function parseSegmentWords(b, normals, legacyBE, styles, nativeWords) {
   const need = (size) => {
     if (!Number.isSafeInteger(size) || size < 0 || size > b.length)
       throw new DecodeError("E_TRUNCATED", "Segment payload exceeds its declared size");
   };
   need(22);
   const version = b[0];
-  if (version < 3 || version > VERSION_4BYTE)
+  if (version < 2 || version > VERSION_4BYTE)
     throw new DecodeError("E_UNSUPPORTED", `Unsupported SMD3 segment version ${version}`, { format: "smd3", version, field: "version" });
   const lastChanged = b.readBigInt64BE(1);
   const x = b.readInt32BE(9), y = b.readInt32BE(13), z = b.readInt32BE(17);
   const dataByte = b[21];
   let words;
   let blockCount = 0;
-  if (dataByte === DATA_EMPTY) {
+  if (version === 2) {
+    if (dataByte !== DATA_AVAILABLE)
+      throw new DecodeError("E_UNSUPPORTED", "Only dense v2 SMD3 records are supported");
+    need(26);
+    if ((x | y | z) & 31)
+      throw new DecodeError("E_FORMAT", "Unaligned v2 segment coordinates");
+    const size = b.readInt32BE(22);
+    if (size <= 0 || size !== b.length - 26)
+      throw new DecodeError("E_FORMAT", "Invalid v2 segment length");
+    let result;
+    try {
+      result = inflateSync(b.subarray(26), { info: true, maxOutputLength: BLOCK_COUNT * 3 });
+    } catch (cause) {
+      throw new DecodeError("E_FORMAT", "Invalid or oversized v2 zlib payload", { cause });
+    }
+    if (result.engine.bytesWritten !== size || result.buffer.length !== BLOCK_COUNT * 3) {
+      throw new DecodeError("E_FORMAT", "Unexpected v2 compressed or inflated byte count");
+    }
+    words = new Uint32Array(BLOCK_COUNT);
+    for (let i = 0; i < BLOCK_COUNT; i++) {
+      const raw = result.buffer.readUIntBE(i * 3, 3);
+      words[i] = migrateV2(raw, styles);
+      blockCount += Number((raw & 2047) !== 0);
+    }
+  } else if (dataByte === DATA_EMPTY) {
     words = new Uint32Array(BLOCK_COUNT);
   } else if (dataByte === DATA_SINGLE || dataByte === DATA_SINGLE_SIDE_EDGE) {
     words = new Uint32Array(BLOCK_COUNT);
@@ -570,6 +594,15 @@ function parseSegmentWords(b, normals, legacyBE, nativeWords) {
     throw new DecodeError("E_UNSUPPORTED", `Unknown SMD3 data type ${dataByte}`);
   }
   return { x, y, z, lastChanged, version, words, blockCount };
+}
+function migrateV2(raw, styles) {
+  const type = raw & 2047;
+  const hp = Math.min(127, raw >>> 11 & 255);
+  const inactive = raw >>> 19 & 1;
+  const style = styles?.[type];
+  const nibble = raw >>> 20;
+  const orientation = style === 2 || style === 4 || style === 5 || style === 6 ? (nibble + inactive * 16) % 24 : nibble;
+  return type | hp << 13 | 1 - inactive << 20 | orientation << 21;
 }
 function canonicalWord(word, version) {
   return version >= VERSION_4BYTE ? word >>> 0 : word & 2047 | (word >>> 11 & 127) << 13 | (word >>> 18 & 1) << 20 | (word >>> 19 & 31) << 21;

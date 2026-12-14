@@ -47,7 +47,7 @@ export function createApp({root, loadDecoder, nativeAssets = null, nativeError =
       if (request.method === 'GET' && url.pathname === '/api/status') {
         try {
           const sdk = await loadDecoder(); new SmtplAdapter(sdk);
-          sendJson(response,200,{decoder:true,version:'2.5.0',simulation:true,native3D:Boolean(nativeAssets),smoothSymbols:true,simulationModel:SIMULATION_MODEL,serverTickMilliseconds:SERVER_TICK_MILLISECONDS,nativeGameQualified:false});
+          sendJson(response,200,{decoder:true,version:'2.5.2',simulation:true,native3D:Boolean(nativeAssets),smoothSymbols:true,simulationModel:SIMULATION_MODEL,serverTickMilliseconds:SERVER_TICK_MILLISECONDS,nativeGameQualified:false});
         } catch (error) { sendJson(response,200,{decoder:false,message:error.message,simulation:true,native3D:Boolean(nativeAssets),smoothSymbols:true,simulationModel:SIMULATION_MODEL,serverTickMilliseconds:SERVER_TICK_MILLISECONDS,nativeGameQualified:false}); }
         return;
       }

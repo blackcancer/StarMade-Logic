@@ -27,7 +27,7 @@ export interface GeometryOptions extends Pick<BlueprintStreamOptions, 'signal' |
     selection?: GeometrySelection;
     /** Bytes reserved for active record/word buffers, 512 KiB per lane. */
     workingBytes?: number;
-    segmentOptions?: Pick<NonNullable<BlueprintStreamOptions['segmentOptions']>, 'legacyV7ZlibBigEndian' | 'sideNormals'>;
+    segmentOptions?: Pick<NonNullable<BlueprintStreamOptions['segmentOptions']>, 'legacyV7ZlibBigEndian' | 'sideNormals' | 'v2Styles'>;
     onProgress?: (progress: {
         segments: number;
         skipped: number;

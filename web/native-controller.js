@@ -51,7 +51,7 @@ export function createNativeViewController({getDocument,getSnapshot,getSelection
     if((response&&!response.ok)||!manifest.ready)throw new Error(manifest.message??'Select a StarMade installation when starting the application.');
     await loadBundle();await loadAssets(manifest);
     if(!globalThis.SML_NATIVE3D_FACTORY)throw new Error('Native bundle did not expose its renderer factory');
-    engine=await globalThis.SML_NATIVE3D_FACTORY({mount,manifest,onSelect,onAction,onHover,onInspectPlacement,onCatalogue,onInfo:value=>{note.textContent=technical(document,{message:value});localize(document.getElementById('sdk-status'),'Decoder 2.5.0 ready · SMTPL enabled · Native 3D loaded');},onError:fail});
+    engine=await globalThis.SML_NATIVE3D_FACTORY({mount,manifest,onSelect,onAction,onHover,onInspectPlacement,onCatalogue,onInfo:value=>{note.textContent=technical(document,{message:value});localize(document.getElementById('sdk-status'),'Decoder 2.5.2 ready · SMTPL enabled · Native 3D loaded');},onError:fail});
     failed=false;mount.classList.remove('hidden');message.classList.add('hidden');sync();engine.setVisible(visible&&!failed);engine.connections(document.getElementById('native-links').checked);engine.setTool(toolState);applySection();resumeCamera();
   }
   /** @returns {void} Refresh geometry and runtime overlays without editing the project. */

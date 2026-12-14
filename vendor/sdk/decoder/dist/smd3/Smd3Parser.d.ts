@@ -28,11 +28,11 @@ export declare const VERSION_4BYTE = 7;
 export interface BlockData {
     /** Block identifier: 0 is air, 0..8191 in v7. */
     type: number;
-    /** Stored hitpoint value, 0..127 (not scaled hitpoints). */
+    /** Canonical health byte, 0..127. Dense v2 health saturates at 127. */
     hp: number;
-    /** Stored orientation, 0..31. */
+    /** Canonical orientation, 0..31. Supply v2Styles for historical shape migration. */
     orientation: number;
-    /** Raw activation bit. */
+    /** Canonical activation bit, inverted from storage for dense v2. */
     active: boolean;
     /** Reserved bits 26..31, preserved even when their meaning is unknown. */
     extra?: number;
@@ -63,6 +63,8 @@ export interface Smd3ParseOptions {
     maxInputBytes?: number;
     maxBlocks?: number;
     sideNormals?: IcoSideNormals;
+    /** Snapshot from createSmd3V2Styles. Without a known style the four stored orientation bits are retained. */
+    v2Styles?: Uint8Array;
     /** Explicit migration aid for v7 files written by SDK <=1.4.0; never auto-detected. */
     legacyV7ZlibBigEndian?: boolean;
 }
@@ -75,6 +77,20 @@ export interface Smd3ParseOptions {
  * @remarks Default limits are 256 MiB of input and 16,777,216 decoded blocks.
  */
 export declare function parseSmd3(data: Buffer | Uint8Array, options?: Smd3ParseOptions): Smd3File;
+/**
+ * Snapshots the historical type-to-style mapping for direct and worker decoding.
+ * Pass BlockConfig or an iterable of its definitions. Unknown types keep their nibble.
+ */
+export declare function createSmd3V2Styles(catalogue: Iterable<{
+    id: number;
+    blockStyle: number;
+}>): Uint8Array;
+/** Decodes one unsigned big-endian v2 value, retaining original fields alongside the canonical projection. */
+export declare function decodeSmd3V2Word(raw: number, styles?: Uint8Array): BlockData & {
+    raw: number;
+    rawHp: number;
+    rawOrientation: number;
+};
 /** Compact one already bounded record for demand-driven readers. */
 export declare function decodeSmd3RecordWords(record: Buffer, options?: Smd3ParseOptions, nativeWords?: Buffer): Omit<SegmentData, 'blocks'> & {
     words: Uint32Array;
