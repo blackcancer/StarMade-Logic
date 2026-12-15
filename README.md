@@ -1,7 +1,6 @@
 # StarMade-Logic
 
-The development build uses Node.js 24, StarMade-Decoder 2.5.2 and StarMade-3D 1.4.2.
-The download and npx commands below refer to the published 1.0.0 release.
+StarMade-Logic 2.0.0 uses Node.js 24, StarMade-Decoder 2.5.2 and StarMade-3D 1.4.2.
 
 A local circuit workbench for StarMade: automatic game symbols, a 2D schematic,
 physical layer plans, digital signal waveforms, simulation and native 3D construction.
@@ -15,9 +14,9 @@ This release uses the game's inventory pictures in its component palette.
 Download the [portable HTML](https://github.com/blackcancer/StarMade-Logic/releases/latest) and open it in a desktop browser, or use Node.js 24 or later.
 
 ```sh
-npx --yes starmade-logic@1.0.0
+npx --yes starmade-logic@2.0.0
 # Optional local game resources for 3D
-npx --yes starmade-logic@1.0.0 --game "/path/to/StarMade"
+npx --yes starmade-logic@2.0.0 --game "/path/to/StarMade"
 ```
 
 Open http://127.0.0.1:3848/ after launch. Set PORT to use another local port.

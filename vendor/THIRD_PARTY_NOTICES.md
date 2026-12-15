@@ -1,6 +1,6 @@
 # Packaged native runtimes
 
-StarMade-Logic 1.0.0 includes compiled JavaScript libraries so the user does
+StarMade-Logic 2.0.0 includes compiled JavaScript libraries so the user does
 not need a network connection or an SDK build merely to open a circuit.
 
 | Component | Version | Source / notice |

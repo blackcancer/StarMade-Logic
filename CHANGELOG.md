@@ -1,6 +1,6 @@
-# Unreleased
+# 2.0.0 — Node.js 24 and updated StarMade SDKs
 
-- Use Node.js 24 as the minimum runtime for the workbench, builds and CI.
+- **Breaking change** — The local server, builds and CI now require Node.js 24 or later. The portable HTML still runs directly in a browser.
 - Update the packaged SDKs to StarMade-Decoder 2.5.2 and StarMade-3D 1.4.2.
 - Rebuild the native and offline editions with the updated SDKs.
 

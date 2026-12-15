@@ -13,5 +13,5 @@ const server=createApp({root:new URL('../',import.meta.url),loadDecoder,nativeAs
   publicOrigin:process.env.STARMADE_LOGIC_PUBLIC_ORIGIN??null});
 server.requestTimeout=30000;server.headersTimeout=15000;
 server.on('error',error=>{console.error(error.message);process.exitCode=1;});
-server.listen(port,'127.0.0.1',()=>{console.log(`StarMade-Logic 1.0.0 — ${process.env.STARMADE_LOGIC_PUBLIC_ORIGIN??`http://127.0.0.1:${port}`}/`);console.log(nativeAssets?'Native StarMade-3D assets ready.':'2D + simulation + SMTPL ready. Set --game to enable native 3D.');});
+server.listen(port,'127.0.0.1',()=>{console.log(`StarMade-Logic 2.0.0 — ${process.env.STARMADE_LOGIC_PUBLIC_ORIGIN??`http://127.0.0.1:${port}`}/`);console.log(nativeAssets?'Native StarMade-3D assets ready.':'2D + simulation + SMTPL ready. Set --game to enable native 3D.');});
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close());
